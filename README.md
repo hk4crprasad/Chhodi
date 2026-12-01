@@ -88,11 +88,15 @@ Winning a roll sometimes reveals a power card (about 1 in 4). The winner can use
 
 ## Challenge database
 
-`challenges.json` holds **176 unique cards** plus 12 Jackpot cards and 30 quiz questions.
+`challenges.json` holds **221 unique cards** across 19 categories, plus 12 Jackpot cards and 30 quiz questions.
 
 **Core decks (120 cards):** Fun & Madness 15 · Cute Love 15 · Hot Romance 15 · Dark Romance 15 · Kissing & Affection 15 · Playful Teasing 15 · Clothing Layers 10 · Romantic Truths 10 · Intimacy & Wellness 10.
 
-**Advanced Midnight, 18+ (56 cards):** Playful Undressing · Bold Commands · Passionate Kissing · Seductive Atmosphere · Intimate Communication · Protection & Preparedness (condoms, expiry dates, contraception) · Romantic Aftercare.
+**Advanced Midnight, 18+ (101 cards):** Playful Undressing · Bold Commands · Passionate Kissing · Seductive Atmosphere · Intimate Communication · Protection & Preparedness (condoms, expiry dates, contraception) · Romantic Aftercare, plus three bold decks:
+
+- 💦 **Turn Them On** (18 cards): direct, heated prompts. *For him:* make her feel sexy and wanted, pull her against you, make her ask for more. *For her:* make him crave you, make him hard, drive him wild.
+- 🗣️ **Dirty Talk** (12 cards): say it out loud, from whispered compliments to full fantasies.
+- 🔥 **Heat Sequences** (15 cards): multi-step cards that **escalate mid-game**. Each step is revealed one at a time with a *Next step ➜* button, for example *Make Her Melt* (pull her toward you → kiss her neck → tell her what you want → "more?") or *Make Him Hard*. In Midnight Challenge mode roughly 45% of draws are sequences.
 
 Every card is assigned to **him**, **her** or **both**, giving three separate decks. Cards are bold and suggestive but never graphic, and carry no repeated consent boilerplate: boundaries are set once during onboarding, and Skip/Stop are always on screen.
 
@@ -102,7 +106,7 @@ Card shape:
 { "id": "kiss-04", "cat": "kiss", "lvl": 2, "for": "both", "type": "dare", "text": "…", "timer": 20 }
 ```
 
-`type` is `dare` or `truth` (used by Truth or Dare). `timer` is optional (seconds). To add cards, append to `cards` and run `node tools/build.js`.
+`type` is `dare` or `truth` (used by Truth or Dare). `timer` is optional (seconds). Sequence cards add a `title` and a `steps` array of strings. To add cards, append to `cards` and run `node tools/build.js`.
 
 **No duplicates:** every drawn card is remembered for the session. A pool only reshuffles once every card in it has been played.
 
@@ -115,6 +119,7 @@ Open it from the home screen or the in-game menu. Write, edit, delete, activate/
 - **Intensity level** (1–5)
 - Optional **countdown timer**
 - **Random selection probability** (×1 to ×10 relative to a built-in card)
+- **Step-by-step** option: tick it and every line of your instructions becomes its own step, just like the built-in Heat Sequences
 
 Active custom cards join the same dice-winning draw as built-in cards, and can also be drawn from directly. In **Settings → Privacy** you can switch off persistence (cards then exist only in memory until you close the app), hide private card text in the history, and **Clear all private data** to erase everything.
 
@@ -137,4 +142,4 @@ npm i -D playwright        # once, with a Chromium available
 node tools/test.js         # SHOTS=/some/dir to also save screenshots
 ```
 
-The suite covers data integrity, dice fairness, onboarding validation, a full classic round, no-match rerolls, double-roll protection, timer pause/resume, skip, stop, save/resume, duplicate prevention, intensity and topic filters, the custom deck (create/edit/delete/shuffle/weights), all 8 modes, all 9 power cards and the privacy wipe.
+The suite covers data integrity, dice fairness, onboarding validation, a full classic round, no-match rerolls, double-roll protection, timer pause/resume, skip, stop, save/resume, duplicate prevention, intensity and topic filters, the custom deck (create/edit/delete/shuffle/weights), all 8 modes, all 9 power cards, step-by-step sequences and the privacy wipe.

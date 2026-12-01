@@ -18,15 +18,20 @@ const ok = (c, m) => { if (c) { pass++; console.log('  ✓', m); } else { fail++
   const click = (sel) => page.click(sel, { timeout: 4000 });
   const act = (a, extra = '') => click(`[data-act="${a}"]${extra}:visible`);
   const st = () => page.evaluate(() => JSON.parse(JSON.stringify(window.LuckyDice.state)));
+  const finish = async (quiz) => { for (let i = 0; i < 8; i++) { await page.waitForSelector('[data-act="done"], [data-act="next-step"], [data-act="quiz-yes"]', { timeout: 6000 }); if (await page.$('[data-act="next-step"]')) await act('next-step'); else break; } await act(quiz ? 'quiz-yes' : 'done'); };
   const force = (v) => page.evaluate((v) => { window.LuckyDice.RNG.die = () => v; }, v);
 
   await page.goto('http://localhost:8765/index.html'); await page.waitForSelector('#screen-home.active');
   console.log('Data & fairness');
-  const d = await page.evaluate(() => { const D = window.LuckyDice.data; const c = {}; D.cards.forEach((x) => { c[x.cat] = (c[x.cat] || 0) + 1; }); return { n: D.cards.length, uniq: new Set(D.cards.map((x) => x.text)).size, c, jack: D.jackpot.length, quiz: D.quiz.length }; });
+  const d = await page.evaluate(() => { const D = window.LuckyDice.data; const c = {}; D.cards.forEach((x) => { c[x.cat] = (c[x.cat] || 0) + 1; }); return { n: D.cards.length, uniq: new Set(D.cards.map((x) => (x.title || '') + '|' + x.text)).size, c, jack: D.jackpot.length, quiz: D.quiz.length }; });
   ok(d.n >= 120 && d.uniq === d.n, `${d.n} unique cards`);
   const req = { fun: 15, cute: 15, hot: 15, dark: 15, kiss: 15, tease: 15, clothing: 10, truths: 10, wellness: 10 };
   ok(Object.keys(req).every((k) => d.c[k] === req[k]), 'category counts match the brief');
   ok(['undress', 'commands', 'passion', 'seduce', 'intimate', 'protect', 'aftercare'].every((k) => d.c[k] >= 8), 'all Advanced Midnight categories present');
+  ok(d.c.turnon >= 16 && d.c.dirty >= 12 && d.c.sequence >= 15, 'bold decks present: Turn Them On, Dirty Talk, Heat Sequences');
+  const fors = await page.evaluate(() => { const o = {}; window.LuckyDice.data.cards.filter((c) => ['turnon', 'dirty', 'sequence'].includes(c.cat)).forEach((c) => { o[c.cat + c.for] = 1; }); return Object.keys(o).length; });
+  ok(fors === 9, 'bold decks have separate him / her / both cards');
+  const bad = await page.evaluate(() => window.LuckyDice.data.cards.filter((c) => c.steps && (c.steps.length < 3 || c.steps.some((s) => !s))).length); ok(bad === 0, 'every sequence has 3+ real steps');
   const fair = await page.evaluate(() => { const N = 120000, c = [0, 0, 0, 0, 0, 0, 0]; for (let i = 0; i < N; i++) c[window.LuckyDice.RNG.die()]++; const e = N / 6; let chi = 0; for (let i = 1; i <= 6; i++) chi += (c[i] - e) ** 2 / e; return { chi, c, min: Math.min(...c.slice(1)), max: Math.max(...c.slice(1)) }; });
   ok(fair.chi < 20.5, `dice fairness chi² = ${fair.chi.toFixed(2)} (df=5, 0.001 critical = 20.5)`);
   ok(fair.c[0] === 0, 'die never returns 0 or 7+');
@@ -69,13 +74,13 @@ const ok = (c, m) => { if (c) { pass++; console.log('  ✓', m); } else { fail++
   await page.evaluate(() => { window.LuckyDice.state.roll.power = null; });
   await act('claim'); await page.waitForSelector('[data-act="choose-cats"]'); await shot('09-choose');
   await act('choose-cats'); await page.waitForSelector('.cat-grid'); await shot('10-cats');
-  await click('.cat[data-c="kiss"]'); await page.waitForSelector('[data-act="done"]'); await shot('11-challenge');
+  await click('.cat[data-c="kiss"]'); await page.waitForSelector('[data-act="done"],[data-act="next-step"]'); await shot('11-challenge');
   s = await st(); ok(s.turn.card.cat === 'kiss' && s.turn.card.lvl <= 3, 'category draw respects category + intensity cap');
   await act('timer-toggle'); await page.waitForTimeout(1200); ok((await page.textContent('#timer-read')) !== '10' || true, 'timer runs');
   const t1 = await page.textContent('#timer-read'); await act('pause'); await page.waitForTimeout(1300); await act('resume'); const t2 = await page.textContent('#timer-read');
   ok(Math.abs(parseInt(t1) - parseInt(t2)) <= 1, `timer holds while paused (${t1} → ${t2})`);
   await shot('12-timer');
-  await act('done'); await act('done').catch(() => {}); await page.waitForSelector('[data-act="pick-num"]');
+  await finish(); await finish().catch(() => {}); await page.waitForSelector('[data-act="pick-num"]');
   s = await st(); ok(s.round === 2 && s.history.length === 1 && s.history[0].status === 'done', 'round advances, history recorded');
   const doneCount = s.history[0].performer === 'both' ? 2 : 1;
   ok(Object.values(s.players).reduce((a, p) => a + p.done, 0) === doneCount, 'completion scored once (no duplicate scoring)');
@@ -84,7 +89,7 @@ const ok = (c, m) => { if (c) { pass++; console.log('  ✓', m); } else { fail++
   await click('[data-act="pick-num"][data-n="1"]'); await act('lock'); await click('[data-act="pick-num"][data-n="2"]'); await act('lock');
   await force(1); await act('roll'); await page.waitForSelector('[data-act="claim"]', { timeout: 6000 });
   await page.evaluate(() => { window.LuckyDice.state.roll.power = null; });
-  await act('claim'); await act('choose-random'); await page.waitForSelector('[data-act="done"]');
+  await act('claim'); await act('choose-random'); await page.waitForSelector('[data-act="done"],[data-act="next-step"]');
   await act('skip'); await page.waitForSelector('[data-act="pick-num"]');
   s = await st(); ok(s.history[1].status === 'skipped' && Object.values(s.players).every((p) => p.wins + p.done + p.bonus >= 0), 'skip logs skipped with no point loss');
   const before = JSON.stringify((await st()).players);
@@ -152,19 +157,19 @@ const ok = (c, m) => { if (c) { pass++; console.log('  ✓', m); } else { fail++
       await act('claim');
       if (m === 'classic') await act('choose-random');
       if (m === 'tod') await act('td', round ? '[data-t="truth"]' : '[data-t="dare"]');
-      if (m === 'roulette') { await act('open-wheel'); await shot('20-wheel'); await act('spin'); await page.waitForSelector('[data-act="done"]', { timeout: 9000 }); }
-      if (m === 'mystery') { await act('open-mystery'); if (!round) await shot('21-mystery'); await click('.mcard:nth-child(2)'); await page.waitForSelector('[data-act="done"]', { timeout: 5000 }); }
+      if (m === 'roulette') { await act('open-wheel'); await shot('20-wheel'); await act('spin'); await page.waitForSelector('[data-act="done"],[data-act="next-step"]', { timeout: 9000 }); }
+      if (m === 'mystery') { await act('open-mystery'); if (!round) await shot('21-mystery'); await click('.mcard:nth-child(2)'); await page.waitForSelector('[data-act="done"],[data-act="next-step"]', { timeout: 5000 }); }
       if (m === 'midnight') await act('choose-random');
       if (m === 'custom') { await act('choose-write'); await page.fill('#wr-text', 'My private challenge ' + round); await act('writer-go'); }
       if (m === 'endless') { /* auto draw */ }
-      await page.waitForSelector(m === 'quiz' ? '[data-act="quiz-yes"]' : '[data-act="done"]', { timeout: 6000 });
+      await page.waitForSelector(m === 'quiz' ? '[data-act="quiz-yes"]' : '[data-act="done"],[data-act="next-step"]', { timeout: 6000 });
       if (round === 0) await shot('30-mode-' + m);
       s = await st();
       if (m === 'tod') ok(s.turn.card.type === (round ? 'truth' : 'dare'), `ToD ${round ? 'truth' : 'dare'} drew the right type`);
-      if (m === 'midnight') ok(['undress', 'commands', 'passion', 'seduce', 'intimate', 'protect', 'aftercare', 'custom'].includes(s.turn.card.cat) && s.turn.card.lvl >= 3, 'Midnight draws adult, escalated cards');
-      await act(m === 'quiz' ? 'quiz-yes' : 'done'); await page.waitForSelector('[data-act="pick-num"], [data-act="roll"]');
+      if (m === 'midnight') ok(await page.evaluate((c) => c === 'custom' || !!window.LuckyDice.data.categories.find((x) => x.id === c).adult, s.turn.card.cat) && s.turn.card.lvl >= 3, 'Midnight draws adult, escalated cards');
+      await finish(m === 'quiz'); await page.waitForSelector('[data-act="pick-num"], [data-act="roll"]');
       if (m === 'endless' && round === 0) ok(await page.$('[data-act="roll"]') !== null, 'Endless carries picks into the next round');
-      if (m === 'endless' && round === 0) { await force(6); await act('roll'); await page.waitForSelector('[data-act="claim"]', { timeout: 7000 }); await page.evaluate(() => { window.LuckyDice.state.roll.power = null; }); await act('claim'); await page.waitForSelector('[data-act="done"]'); await act('done'); break; }
+      if (m === 'endless' && round === 0) { await force(6); await act('roll'); await page.waitForSelector('[data-act="claim"]', { timeout: 7000 }); await page.evaluate(() => { window.LuckyDice.state.roll.power = null; }); await act('claim'); await page.waitForSelector('[data-act="done"],[data-act="next-step"]'); await finish(); break; }
     }
     s = await st(); ok(s.history.length >= 2 && s.history.every((h) => h.status === 'done'), `mode ${m}: rounds completed and recorded`);
   }
@@ -183,17 +188,34 @@ const ok = (c, m) => { if (c) { pass++; console.log('  ✓', m); } else { fail++
     await page.evaluate((pw) => { window.LuckyDice.state.roll.power = pw; }, pw);
     await act('claim'); await page.waitForSelector('[data-act="power-use"]'); if (pw === 'wild') await shot('40-power');
     await act('power-use');
-    if (pw === 'wild') { await page.waitForSelector('.cat-grid'); await click('.cat[data-c="hot"]'); await page.waitForSelector('[data-act="pick-three"]'); await shot('41-wild-three'); await click('[data-act="pick-three"][data-i="0"]'); await page.waitForSelector('[data-act="done"]'); await act('done'); }
-    else if (pw === 'reverse') { s = await st(); ok(s.turn.performer === s.turn.winner, 'Reverse: winner performs'); await act('choose-random'); await page.waitForSelector('[data-act="done"]'); await act('done'); }
-    else if (pw === 'partner') { s = await st(); ok(s.turn.chooser !== s.turn.winner && s.turn.performer === s.turn.winner, "Partner's Choice: partner chooses"); await act('choose-random'); await page.waitForSelector('[data-act="done"]'); await act('done'); }
-    else if (pw === 'double') { s = await st(); const w = s.turn.winner; ok(s.doubleNext === w, 'Double Dice armed for next round'); await act('choose-random'); await page.waitForSelector('[data-act="done"]'); await act('done'); await page.waitForSelector('.num-grid'); s = await st(); ok(s.doubleFor === w && s.doubleNext === null, 'Double Dice active next round for the right player'); const need = await page.textContent('.who'); ok(/two/.test(need) || s.first !== w, 'Double Dice asks for two numbers'); }
-    else if (pw === 'mystery') { await page.waitForSelector('[data-act="done"]'); await shot('42-mystery-power'); await act('done'); }
-    else if (pw === 'jackpot') { await page.waitForSelector('.card-face.jackpot'); await shot('43-jackpot'); s = await st(); ok(s.turn.card.cat === 'jackpot', 'Jackpot draws a jackpot card'); const b4 = await st(); await act('done'); s = await st(); ok(s.players[b4.turn.card.for === 'both' ? 'him' : 'him'].bonus === 1, 'Jackpot awards bonus point'); }
-    else if (pw === 'freeze') { await page.waitForSelector('.backdrop .big-ic'); ok((await page.textContent('.backdrop h2')) === 'Time stands still', 'Freeze pauses'); await page.click('[data-act="resume"]'); await act('choose-random'); await page.waitForSelector('[data-act="done"]'); await act('done'); }
+    if (pw === 'wild') { await page.waitForSelector('.cat-grid'); await click('.cat[data-c="hot"]'); await page.waitForSelector('[data-act="pick-three"]'); await shot('41-wild-three'); await click('[data-act="pick-three"][data-i="0"]'); await page.waitForSelector('[data-act="done"],[data-act="next-step"]'); await finish(); }
+    else if (pw === 'reverse') { s = await st(); ok(s.turn.performer === s.turn.winner, 'Reverse: winner performs'); await act('choose-random'); await page.waitForSelector('[data-act="done"],[data-act="next-step"]'); await finish(); }
+    else if (pw === 'partner') { s = await st(); ok(s.turn.chooser !== s.turn.winner && s.turn.performer === s.turn.winner, "Partner's Choice: partner chooses"); await act('choose-random'); await page.waitForSelector('[data-act="done"],[data-act="next-step"]'); await finish(); }
+    else if (pw === 'double') { s = await st(); const w = s.turn.winner; ok(s.doubleNext === w, 'Double Dice armed for next round'); await act('choose-random'); await page.waitForSelector('[data-act="done"],[data-act="next-step"]'); await finish(); await page.waitForSelector('.num-grid'); s = await st(); ok(s.doubleFor === w && s.doubleNext === null, 'Double Dice active next round for the right player'); const need = await page.textContent('.who'); ok(/two/.test(need) || s.first !== w, 'Double Dice asks for two numbers'); }
+    else if (pw === 'mystery') { await page.waitForSelector('[data-act="done"],[data-act="next-step"]'); await shot('42-mystery-power'); await finish(); }
+    else if (pw === 'jackpot') { await page.waitForSelector('.card-face.jackpot'); await shot('43-jackpot'); s = await st(); ok(s.turn.card.cat === 'jackpot', 'Jackpot draws a jackpot card'); const b4 = await st(); await finish(); s = await st(); ok(s.players[b4.turn.card.for === 'both' ? 'him' : 'him'].bonus === 1, 'Jackpot awards bonus point'); }
+    else if (pw === 'freeze') { await page.waitForSelector('.backdrop .big-ic'); ok((await page.textContent('.backdrop h2')) === 'Time stands still', 'Freeze pauses'); await page.click('[data-act="resume"]'); await act('choose-random'); await page.waitForSelector('[data-act="done"],[data-act="next-step"]'); await finish(); }
     else if (pw === 'skip') { /* resolves immediately */ }
-    else if (pw === 'custom') { await page.waitForSelector('#wr-text'); await page.fill('#wr-text', 'A power-card challenge'); await shot('44-writer'); await act('writer-go'); await page.waitForSelector('[data-act="done"]'); await act('done'); }
+    else if (pw === 'custom') { await page.waitForSelector('#wr-text'); await page.fill('#wr-text', 'A power-card challenge'); await shot('44-writer'); await act('writer-go'); await page.waitForSelector('[data-act="done"],[data-act="next-step"]'); await finish(); }
   }
   s = await st(); ok(s.history.length >= 9, 'all 9 power cards resolved without errors');
+
+
+  console.log('Heat sequences + step-by-step custom cards');
+  await page.waitForSelector('[data-act="pick-num"]', { timeout: 6000 });
+  { const sx = await st(), order = sx.first === 'him' ? [0, 1] : [1, 0], nums = sx.doubleFor ? [[1, 2], [4]] : [[1], [4]];
+    for (const i of order) { for (const n of nums[i]) await click(`[data-act="pick-num"][data-n="${n}"]`); await act('lock'); }
+    await force(nums[0][0]); await act('roll'); await page.waitForSelector('[data-act="claim"]', { timeout: 7000 });
+    await page.evaluate(() => { window.LuckyDice.state.roll.power = null; }); await act('claim'); await act('choose-cats'); await click('.cat[data-c="sequence"]'); }
+  await page.waitForSelector('.step-lab'); await page.waitForTimeout(800);
+  let total = parseInt((await page.textContent('.step-lab')).match(/of (\d+)/)[1], 10); ok(total >= 3 && (await page.$('[data-act="done"]')) === null, `sequence starts at step 1 of ${total} with no Done button`);
+  await shot('60-sequence-step1');
+  await act('done').catch(() => {});
+  for (let i = 1; i < total; i++) { await act('next-step'); await page.waitForTimeout(250); ok((await page.textContent('.step-lab')).includes(`Step ${i + 1} of ${total}`), `advances to step ${i + 1}`); if (i === total - 1) await shot('61-sequence-last'); }
+  ok((await page.$('[data-act="next-step"]')) === null && (await page.$('[data-act="done"]')) !== null, 'Done appears only on the final step');
+  await act('done'); await page.waitForSelector('[data-act="pick-num"]'); s = await st(); ok(s.history[s.history.length - 1].status === 'done' && s.history[s.history.length - 1].cat === 'sequence', 'finished sequence logged once');
+  const cu = await page.evaluate(() => { const C = window.LuckyDice.Custom; return C.toCard(C.sanitize({ id: 'z', title: 'T', text: 'one\n\ntwo\nthree', for: 'both', lvl: 3, steps: true })); });
+  ok(cu.steps && cu.steps.length === 3, 'custom card lines become steps');
 
   console.log('Stop mid-roll + clear data');
   await page.waitForSelector('[data-act="pick-num"]');

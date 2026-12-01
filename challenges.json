@@ -155,6 +155,27 @@
    "adult": true,
    "desc": "Tenderness after the heat",
    "count": 8
+  },
+  {
+   "id": "turnon",
+   "name": "Turn Them On",
+   "icon": "💦",
+   "adult": true,
+   "desc": "Make them crave you"
+  },
+  {
+   "id": "dirty",
+   "name": "Dirty Talk",
+   "icon": "🗣️",
+   "adult": true,
+   "desc": "Say it out loud"
+  },
+  {
+   "id": "sequence",
+   "name": "Heat Sequences",
+   "icon": "🔥",
+   "adult": true,
+   "desc": "Step by step, it escalates"
   }
  ],
  "cards": [
@@ -1609,6 +1630,482 @@
    "for": "both",
    "text": "Plan tomorrow morning together: breakfast, a cuddle, a walk, something tender.",
    "type": "truth"
+  },
+  {
+   "id": "turnon-01",
+   "cat": "turnon",
+   "lvl": 3,
+   "for": "him",
+   "text": "Tell her three things about her body that drive you crazy, and kiss each spot as you name it.",
+   "type": "dare"
+  },
+  {
+   "id": "turnon-02",
+   "cat": "turnon",
+   "lvl": 3,
+   "for": "him",
+   "text": "Pull her toward you by the waist, press your body against hers and kiss her neck until she melts into you.",
+   "type": "dare",
+   "timer": 45
+  },
+  {
+   "id": "turnon-03",
+   "cat": "turnon",
+   "lvl": 4,
+   "for": "him",
+   "text": "Run your hands slowly over her hips, waist, back and thighs, clothes on. Don't rush. Make her feel how badly you want her.",
+   "type": "dare",
+   "timer": 60
+  },
+  {
+   "id": "turnon-04",
+   "cat": "turnon",
+   "lvl": 4,
+   "for": "him",
+   "text": "Whisper why she's the sexiest person you know, in detail, with your lips against her ear.",
+   "type": "dare"
+  },
+  {
+   "id": "turnon-05",
+   "cat": "turnon",
+   "lvl": 4,
+   "for": "him",
+   "text": "Slide a hand slowly up her thigh and stop. Ask 'more?' and wait for her answer.",
+   "type": "dare"
+  },
+  {
+   "id": "turnon-06",
+   "cat": "turnon",
+   "lvl": 5,
+   "for": "him",
+   "text": "Kiss her slowly from her lips down her neck to her collarbone, and keep going as far as she wants. Make her feel gorgeous and desired.",
+   "type": "dare",
+   "timer": 90
+  },
+  {
+   "id": "turnon-07",
+   "cat": "turnon",
+   "lvl": 5,
+   "for": "him",
+   "text": "Undress her one layer at a time and kiss every spot you uncover. Tell her what you love about each one.",
+   "type": "dare",
+   "timer": 120
+  },
+  {
+   "id": "turnon-08",
+   "cat": "turnon",
+   "lvl": 5,
+   "for": "him",
+   "text": "Use only your hands and mouth to turn her on as much as you can for two minutes, clothes on. She tells you what feels best.",
+   "type": "dare",
+   "timer": 120
+  },
+  {
+   "id": "turnon-09",
+   "cat": "turnon",
+   "lvl": 3,
+   "for": "her",
+   "text": "Sit on his lap, wrap your arms around his neck and kiss him slowly until he can't think of anything else.",
+   "type": "dare",
+   "timer": 45
+  },
+  {
+   "id": "turnon-10",
+   "cat": "turnon",
+   "lvl": 3,
+   "for": "her",
+   "text": "Whisper in his ear exactly what you're going to do to him later. Don't leave out the details.",
+   "type": "dare"
+  },
+  {
+   "id": "turnon-11",
+   "cat": "turnon",
+   "lvl": 4,
+   "for": "her",
+   "text": "Run your hand slowly down his chest and over his jeans. Watch his face and tell him what you feel.",
+   "type": "dare",
+   "timer": 45
+  },
+  {
+   "id": "turnon-12",
+   "cat": "turnon",
+   "lvl": 4,
+   "for": "her",
+   "text": "Grind slowly against him while you kiss his neck until you feel him getting hard. Then stop, smile and say 'not yet.'",
+   "type": "dare",
+   "timer": 60
+  },
+  {
+   "id": "turnon-13",
+   "cat": "turnon",
+   "lvl": 4,
+   "for": "her",
+   "text": "Tell him the sexiest thing you've thought about him this week, in detail, holding his gaze.",
+   "type": "dare"
+  },
+  {
+   "id": "turnon-14",
+   "cat": "turnon",
+   "lvl": 5,
+   "for": "her",
+   "text": "Take your time undressing him: unbutton, slide off, kiss every inch you uncover. Stop when he's begging.",
+   "type": "dare",
+   "timer": 120
+  },
+  {
+   "id": "turnon-15",
+   "cat": "turnon",
+   "lvl": 5,
+   "for": "her",
+   "text": "Push him back on the couch, straddle him and tease him with slow kisses and slower hips until he's desperate for more.",
+   "type": "dare",
+   "timer": 90
+  },
+  {
+   "id": "turnon-16",
+   "cat": "turnon",
+   "lvl": 5,
+   "for": "her",
+   "text": "Use your hands over his clothes to get him as hard and breathless as you can for two minutes. He isn't allowed to touch you.",
+   "type": "dare",
+   "timer": 120
+  },
+  {
+   "id": "dirty-01",
+   "cat": "dirty",
+   "lvl": 3,
+   "for": "him",
+   "text": "Tell her in a low voice what you'd do to her if you had her alone right now. Be specific.",
+   "type": "dare"
+  },
+  {
+   "id": "dirty-02",
+   "cat": "dirty",
+   "lvl": 3,
+   "for": "her",
+   "text": "Tell him the dirtiest compliment you can think of about his body.",
+   "type": "dare"
+  },
+  {
+   "id": "dirty-03",
+   "cat": "dirty",
+   "lvl": 3,
+   "for": "both",
+   "text": "Take turns whispering one thing you want the other to do to you tonight. Five whispers each.",
+   "type": "dare",
+   "timer": 90
+  },
+  {
+   "id": "dirty-04",
+   "cat": "dirty",
+   "lvl": 4,
+   "for": "him",
+   "text": "Describe slowly, in detail, the way you'd undress her, as if narrating in her ear.",
+   "type": "dare"
+  },
+  {
+   "id": "dirty-05",
+   "cat": "dirty",
+   "lvl": 4,
+   "for": "her",
+   "text": "Tell him exactly where you want his hands tonight and what you want him to do with them.",
+   "type": "dare"
+  },
+  {
+   "id": "dirty-06",
+   "cat": "dirty",
+   "lvl": 4,
+   "for": "both",
+   "text": "Take turns finishing 'What I want right now is...' three times each, every answer bolder than the last.",
+   "type": "dare"
+  },
+  {
+   "id": "dirty-07",
+   "cat": "dirty",
+   "lvl": 4,
+   "for": "him",
+   "text": "Tell her what you think about when you're alone and thinking of her.",
+   "type": "dare"
+  },
+  {
+   "id": "dirty-08",
+   "cat": "dirty",
+   "lvl": 5,
+   "for": "her",
+   "text": "Whisper the most explicit thing you want from him tonight, then ask if he's brave enough to deliver.",
+   "type": "dare"
+  },
+  {
+   "id": "dirty-09",
+   "cat": "dirty",
+   "lvl": 5,
+   "for": "him",
+   "text": "Tell her exactly how you want to make her moan, step by step, while she listens with her eyes closed.",
+   "type": "dare",
+   "timer": 60
+  },
+  {
+   "id": "dirty-10",
+   "cat": "dirty",
+   "lvl": 5,
+   "for": "both",
+   "text": "Talk each other through a fantasy of tonight in whispers, adding one detail at a time, until one of you can't wait any longer.",
+   "type": "dare",
+   "timer": 180
+  },
+  {
+   "id": "dirty-11",
+   "cat": "dirty",
+   "lvl": 5,
+   "for": "her",
+   "text": "Tell him which sounds he makes that turn you on most, and what he does to make you hear him again.",
+   "type": "dare"
+  },
+  {
+   "id": "dirty-12",
+   "cat": "dirty",
+   "lvl": 5,
+   "for": "him",
+   "text": "Tell her which of her sounds drives you wildest, and what you do to hear it again.",
+   "type": "dare"
+  },
+  {
+   "id": "sequence-01",
+   "cat": "sequence",
+   "lvl": 3,
+   "for": "him",
+   "type": "dare",
+   "title": "Dinner Table Tease",
+   "text": "A 3-step sequence that builds as you go.",
+   "steps": [
+    "Sit across from her and hold her gaze for a full minute without speaking.",
+    "Move your chair next to hers and trail one finger slowly up her arm.",
+    "Whisper in her ear one thing you want to do to her later."
+   ]
+  },
+  {
+   "id": "sequence-02",
+   "cat": "sequence",
+   "lvl": 4,
+   "for": "him",
+   "type": "dare",
+   "title": "Pull Her Closer",
+   "text": "A 3-step sequence that builds as you go.",
+   "steps": [
+    "Pull her toward you with a hand at the small of her back.",
+    "Kiss her slowly until she presses back against you.",
+    "Tell her what she does to you, and don't hold back."
+   ]
+  },
+  {
+   "id": "sequence-03",
+   "cat": "sequence",
+   "lvl": 4,
+   "for": "him",
+   "type": "dare",
+   "title": "Make Her Melt",
+   "text": "A 4-step sequence that builds as you go.",
+   "steps": [
+    "Pull her toward you by the waist and kiss her like you've been wanting to all day.",
+    "Kiss her neck and collarbone while your hands slide over her hips and back.",
+    "Tell her in detail how sexy she is and exactly what you want to do to her.",
+    "Slide a hand slowly up her thigh, stop, and ask 'more?' Wait for her answer."
+   ]
+  },
+  {
+   "id": "sequence-04",
+   "cat": "sequence",
+   "lvl": 5,
+   "for": "him",
+   "type": "dare",
+   "title": "Make Her Horny",
+   "text": "A 4-step sequence that builds as you go.",
+   "steps": [
+    "Whisper what you're about to do to her, then make her wait for it.",
+    "Kiss her slowly, one hand in her hair, gently tilting her head to reach her neck.",
+    "Run your hands over her body through her clothes. Find what makes her breath catch and repeat it.",
+    "Take off one layer, hers or yours, and keep kissing her as you do. Ask what she wants next."
+   ]
+  },
+  {
+   "id": "sequence-05",
+   "cat": "sequence",
+   "lvl": 5,
+   "for": "him",
+   "type": "dare",
+   "title": "Worship Her",
+   "text": "A 4-step sequence that builds as you go.",
+   "steps": [
+    "Sit her on the bed, kneel in front of her and tell her what you've adored about her all week.",
+    "Kiss her ankles and calves slowly, working upward.",
+    "Tell her how beautiful she is as you kiss the inside of her thighs through her clothes.",
+    "Ask her to guide you: 'where next?' Then follow her answer."
+   ]
+  },
+  {
+   "id": "sequence-06",
+   "cat": "sequence",
+   "lvl": 3,
+   "for": "her",
+   "type": "dare",
+   "title": "Neck Rub Prelude",
+   "text": "A 3-step sequence that builds as you go.",
+   "steps": [
+    "Sit behind him and give him a slow neck and shoulder rub.",
+    "Lean in and kiss behind his ear.",
+    "Whisper one thing you're planning for him tonight."
+   ]
+  },
+  {
+   "id": "sequence-07",
+   "cat": "sequence",
+   "lvl": 4,
+   "for": "her",
+   "type": "dare",
+   "title": "Make Him Crave You",
+   "text": "A 4-step sequence that builds as you go.",
+   "steps": [
+    "Sit on his lap facing him and kiss him slowly, hands only in his hair.",
+    "Drag your nails lightly down his chest and arms and watch his breathing change.",
+    "Grind slowly against him until you feel him getting hard, then pull back and smile.",
+    "Whisper the dirtiest thing you want him to do to you tonight, then stand and walk away. He has to follow."
+   ]
+  },
+  {
+   "id": "sequence-08",
+   "cat": "sequence",
+   "lvl": 4,
+   "for": "her",
+   "type": "dare",
+   "title": "Private Striptease",
+   "text": "A 4-step sequence that builds as you go.",
+   "steps": [
+    "Pick a song and sit him in a chair.",
+    "Dance for him: slow, close, eyes on him.",
+    "Take off one layer without hurrying and drop it in his lap.",
+    "Stop just out of reach and ask what he thinks you should do next."
+   ]
+  },
+  {
+   "id": "sequence-09",
+   "cat": "sequence",
+   "lvl": 5,
+   "for": "her",
+   "type": "dare",
+   "title": "Make Him Hard",
+   "text": "A 4-step sequence that builds as you go.",
+   "steps": [
+    "Pull him toward you by his shirt and kiss him hard against the nearest wall.",
+    "Press your body into his and move slowly, feeling him respond. Whisper what that does to you.",
+    "Slide your hand slowly over his clothes and tell him exactly what you feel.",
+    "Stop. Step back. Say 'tell me what you want' and make him say it out loud."
+   ]
+  },
+  {
+   "id": "sequence-10",
+   "cat": "sequence",
+   "lvl": 5,
+   "for": "her",
+   "type": "dare",
+   "title": "Worship Him",
+   "text": "A 4-step sequence that builds as you go.",
+   "steps": [
+    "Make him lie back, then kiss his lips, jaw and neck slowly.",
+    "Kiss down his chest and stomach, taking your time.",
+    "Tell him what you love about his body while your hands explore.",
+    "Ask him what he wants next and make him say it out loud."
+   ]
+  },
+  {
+   "id": "sequence-11",
+   "cat": "sequence",
+   "lvl": 4,
+   "for": "both",
+   "type": "dare",
+   "title": "Heat Check",
+   "text": "A 3-step sequence that builds as you go.",
+   "steps": [
+    "Each say your heat level from 1 to 10.",
+    "Whoever is lower leads the next minute of kissing to raise it.",
+    "Check again. Repeat until you both say 8 or higher, or either of you says 'pause.'"
+   ]
+  },
+  {
+   "id": "sequence-12",
+   "cat": "sequence",
+   "lvl": 4,
+   "for": "both",
+   "type": "dare",
+   "title": "The Slow Burn",
+   "text": "A 4-step sequence that builds as you go.",
+   "steps": [
+    "Stand face to face, inches apart, no touching. Hold eye contact for 30 seconds.",
+    "Take turns touching one spot on the other's body for one second, then pulling away.",
+    "Kiss only on the neck and ears for one minute each.",
+    "Whoever is more worked up says 'now.' The other decides what happens next."
+   ]
+  },
+  {
+   "id": "sequence-13",
+   "cat": "sequence",
+   "lvl": 4,
+   "for": "both",
+   "type": "dare",
+   "title": "Kiss Map",
+   "text": "A 3-step sequence that builds as you go.",
+   "steps": [
+    "One of you lies back and names five places to be kissed. The other delivers each one slowly.",
+    "Swap places.",
+    "Now each choose five places for the other without telling them. Surprise kisses only."
+   ]
+  },
+  {
+   "id": "sequence-14",
+   "cat": "sequence",
+   "lvl": 5,
+   "for": "both",
+   "type": "dare",
+   "title": "Take Control",
+   "text": "A 4-step sequence that builds as you go.",
+   "steps": [
+    "Rock, paper, scissors. The winner leads the next five minutes.",
+    "The leader says exactly where the other stands and how they kiss.",
+    "The leader chooses what comes off next, one layer at a time.",
+    "The follower may say 'faster', 'slower' or 'switch,' and the leader obeys."
+   ]
+  },
+  {
+   "id": "sequence-15",
+   "cat": "sequence",
+   "lvl": 5,
+   "for": "both",
+   "type": "dare",
+   "title": "The Midnight Finale",
+   "text": "A 4-step sequence that builds as you go.",
+   "steps": [
+    "Lights off, candle on. Kiss slowly for one full minute.",
+    "Undress each other down to the layer each of you is comfortable with.",
+    "Hold each other and say three things you want tonight.",
+    "Decide together what happens next, and what doesn't."
+   ]
+  },
+  {
+   "id": "turnon-17",
+   "cat": "turnon",
+   "lvl": 4,
+   "for": "both",
+   "text": "Take turns kissing each other's neck for 30 seconds each, hands behind your back. Whoever makes the other sigh first earns a wish.",
+   "type": "dare",
+   "timer": 60
+  },
+  {
+   "id": "turnon-18",
+   "cat": "turnon",
+   "lvl": 5,
+   "for": "both",
+   "text": "Spend five minutes kissing and touching over clothes, each telling the other 'more', 'slower' or 'right there' as you go.",
+   "type": "dare",
+   "timer": 300
   }
  ],
  "jackpot": [

@@ -490,3 +490,9 @@ body.no-fx .hero-dice .dice, body.no-fx .glow, body.no-fx .btn-primary::after { 
 }
 
 .ch-actions .btn { white-space: nowrap; }
+
+/* step-by-step heat sequences */
+.step-lab { font-size: .68rem; letter-spacing: .26em; text-transform: uppercase; color: var(--gold); margin-top: 2px; }
+.step-dots { display: flex; gap: 6px; justify-content: center; margin-bottom: 4px; }
+.step-dots i { width: 26px; height: 4px; border-radius: 3px; background: rgba(255, 255, 255, .16); transition: background .3s, box-shadow .3s; }
+.step-dots i.on { background: var(--rose); box-shadow: 0 0 10px var(--rose); }

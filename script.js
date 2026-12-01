@@ -128,12 +128,17 @@ const Custom = {
     return {
       id: String(c.id || uid()), title: String(c.title || '').slice(0, 40), text: String(c.text || '').slice(0, 600),
       for: ['him', 'her', 'both'].includes(c.for) ? c.for : 'both', lvl: clamp(parseInt(c.lvl, 10) || 1, 1, 5),
-      timer: clamp(parseInt(c.timer, 10) || 0, 0, 3600), weight: clamp(parseInt(c.weight, 10) || 3, 1, 10), active: c.active !== false
+      timer: clamp(parseInt(c.timer, 10) || 0, 0, 3600), weight: clamp(parseInt(c.weight, 10) || 3, 1, 10), active: c.active !== false, steps: !!c.steps
     };
   },
   load() { const a = Store.get(KEY.custom, []); this.cards = Array.isArray(a) ? a.map((c) => this.sanitize(c)).filter((c) => c.text) : []; },
   save() { if (P.persistCustom) Store.set(KEY.custom, this.cards); else Store.del(KEY.custom); },
-  toCard(c) { return { id: 'c:' + c.id, cat: 'custom', lvl: c.lvl, for: c.for, text: c.text, title: c.title, timer: c.timer || 0, type: 'dare', custom: true }; },
+  toCard(c) {
+    const card = { id: 'c:' + c.id, cat: 'custom', lvl: c.lvl, for: c.for, text: c.text, title: c.title, timer: c.timer || 0, type: 'dare', custom: true };
+    const lines = c.steps ? c.text.split(/\n+/).map((x) => x.trim()).filter(Boolean) : [];
+    if (lines.length > 1) { card.steps = lines; card.text = lines.length + '-step sequence'; }
+    return card;
+  },
   upsert(c) { const i = this.cards.findIndex((x) => x.id === c.id); if (i >= 0) this.cards[i] = c; else this.cards.push(c); this.save(); },
   remove(id) { this.cards = this.cards.filter((c) => c.id !== id); this.save(); },
   shuffle() { this.cards = RNG.shuffle(this.cards); this.save(); if (S) S.used = S.used.filter((id) => id.indexOf('c:') !== 0); }
@@ -155,7 +160,7 @@ function poolFor(o) {
   }
   if (!o.customOnly && o.cat !== 'custom') {
     DATA.cards.forEach((c) => {
-      if (c.lvl > maxL || c.lvl < minL) return;
+      if (c.lvl > maxL || (c.lvl < minL && !(o.cat === 'aftercare'))) return;
       if (o.cat && c.cat !== o.cat) return;
       if (!allowedCat(CATS[c.cat], o)) return;
       if (o.type && c.type !== o.type) return;
@@ -546,6 +551,7 @@ function resolveSkip() {
 }
 function completeTurn(ok) {
   const t = S && S.turn; if (!t || t.resolved || S.phase !== 'challenge' || S.stopped || S.paused) return;
+  const c0 = t.card; if (c0.steps && (t.step || 0) < c0.steps.length - 1) return;
   t.resolved = true; const c = t.card;
   if (c.quiz) { if (ok) S.players[t.winner].done++; else S.players[other(t.winner)].done++; logHistory(ok ? 'done' : 'missed'); }
   else { performersOf(c, t).forEach((p) => { S.players[p].done++; if (c.cat === 'jackpot') S.players[p].bonus++; }); logHistory('done'); }
@@ -625,7 +631,7 @@ const midMin = () => Math.min(P.maxLevel, 3 + Math.floor((S.round - 1) / 4));
 function noCards() { toast('No cards match. Raise the intensity or re-enable a topic.'); render(); }
 function startChallenge(card, o) {
   o = o || {}; const t = S.turn; if (!t || t.resolved) return;
-  t.card = card; t.src = o.src || null; t.flip = true;
+  t.card = card; t.src = o.src || null; t.flip = true; t.step = 0;
   S.phase = 'challenge'; ui.cv = 'main'; ui.key = ''; ui.spin = false;
   Sfx.play('flip'); Hap.v(25); saveNow(); render();
 }
@@ -814,7 +820,7 @@ function renderChoose() {
     const cards = ui.cvData && ui.cvData.cards || [];
     html = `<div class="choose enter">
       <div class="back-row"><button class="icon-btn sm" data-act="back-cats" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><h3>Pick one</h3></div>
-      <div class="cat-grid" style="grid-template-columns:1fr">${cards.map((c, i) => `<button class="choice wide" data-act="pick-three" data-i="${i}" style="min-height:0"><small>${CATS[c.cat] ? CATS[c.cat].icon + ' ' + esc(CATS[c.cat].name) : '🖤 My Midnight Deck'} · Lv ${c.lvl} · for ${esc(forLabel(c.for))}</small><b style="font-weight:500;line-height:1.35">${esc(c.title ? c.title + ': ' : '')}${esc(c.text.length > 120 ? c.text.slice(0, 117) + '…' : c.text)}</b></button>`).join('')}</div></div>`;
+      <div class="cat-grid" style="grid-template-columns:1fr">${cards.map((c, i) => `<button class="choice wide" data-act="pick-three" data-i="${i}" style="min-height:0"><small>${CATS[c.cat] ? CATS[c.cat].icon + ' ' + esc(CATS[c.cat].name) : '🖤 My Midnight Deck'} · Lv ${c.lvl} · for ${esc(forLabel(c.for))}</small><b style="font-weight:500;line-height:1.35">${esc(c.title ? c.title + ': ' : '')}${esc(c.text.length > 120 ? c.text.slice(0, 117) + '…' : c.text)}${c.steps ? ' ' : ''}</b></button>`).join('')}</div></div>`;
   } else if (cv === 'wheel') {
     const w = ui.wheel, n = w.cats.length, seg = 360 / n, cols = ['#7a1236', '#3b0b52', '#a3123f', '#24093f'];
     const grad = w.cats.map((c, i) => `${cols[i % 4]} ${i * seg}deg ${(i + 1) * seg}deg`).join(',');
@@ -873,17 +879,18 @@ function timerSecondsFor(c) {
 function renderChallenge() {
   const t = S.turn; if (!t || !t.card) { S.phase = 'choose'; return render(); }
   const c = t.card, quiz = !!c.quiz, jack = c.cat === 'jackpot', cat = CATS[c.cat];
-  const key = `ch:${S.round}:${c.id}`, secs = quiz ? 0 : timerSecondsFor(c), swaps = 3 - (t.redraws || 0);
+  const steps = c.steps || null, si = steps ? clamp(t.step || 0, 0, steps.length - 1) : 0, lastStep = !steps || si === steps.length - 1;
+  const key = `ch:${S.round}:${c.id}:${si}`, secs = quiz ? 0 : timerSecondsFor(c), swaps = 3 - (t.redraws || 0);
   const forP = quiz ? `${rawNm(t.winner)} guesses` : 'For ' + forLabel(c.for);
   const canSwap = !!t.src && !quiz ? swaps > 0 : (quiz && swaps > 0);
   const icon = jack ? '💎' : (quiz ? '💘' : (cat ? cat.icon : '🖤'));
   const catPill = jack ? '<span class="pill gold">💎 Jackpot · double points</span>' : (quiz ? '<span class="pill">Couple Quiz</span>' : `<span class="pill">${cat ? esc(cat.name) : 'My Midnight Deck'}</span>`);
   const html = `<div class="challenge enter">
     <div class="ch-meta"><span class="pill for">${esc(forP)}</span>${catPill}<span class="pill">Lv ${c.lvl} · ${esc(levelName(c.lvl))}</span>${c.type === 'truth' ? '<span class="pill">Truth</span>' : ''}</div>
-    <article class="card-face glow ${jack ? 'jackpot' : ''} ${quiz ? 'quiz' : ''} ${t.flip ? 'flipin' : ''}"><div class="cf-ic">${icon}</div>${c.title ? `<h3>${esc(c.title)}</h3>` : ''}<p>${esc(c.text)}</p>${quiz ? `<small class="hint" style="margin:6px 0 0">${esc(rawNm(other(t.winner)))} knows the answer and judges.</small>` : ''}</article>
+    <article class="card-face glow ${jack ? 'jackpot' : ''} ${quiz ? 'quiz' : ''} ${t.flip && si === 0 ? 'flipin' : ''}"><div class="cf-ic">${icon}</div>${c.title ? `<h3>${esc(c.title)}</h3>` : ''}${steps ? `<div class="step-lab">Step ${si + 1} of ${steps.length}</div><div class="step-dots">${steps.map((x, i) => `<i class="${i <= si ? 'on' : ''}"></i>`).join('')}</div>` : ''}<p>${esc(steps ? steps[si] : c.text)}</p>${quiz ? `<small class="hint" style="margin:6px 0 0">${esc(rawNm(other(t.winner)))} knows the answer and judges.</small>` : ''}</article>
     ${secs ? `<div class="timer-box"><div class="timer" id="timer"><svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="44"/><circle class="bar" id="timer-bar" cx="50" cy="50" r="44" stroke-dasharray="${CIRC.toFixed(2)}" stroke-dashoffset="0"/></svg><div class="t-read" id="timer-read">${secs}</div></div><button class="btn btn-glass sm" id="timer-btn" data-act="timer-toggle">Start timer</button></div>` : ''}
     ${quiz ? `<div class="ch-actions two"><button class="btn btn-ok" data-act="quiz-yes">✓ Got it right</button><button class="btn btn-glass" data-act="quiz-no">✗ Missed it</button></div>`
-      : `<div class="ch-actions ${canSwap ? '' : 'two'}"><button class="btn btn-ok" data-act="done">✓ Done</button>${canSwap ? `<button class="btn btn-glass" data-act="redraw" aria-label="Swap for a new card, ${swaps} left">↻ Swap <small style="opacity:.6">${swaps}</small></button>` : ''}</div>`}
+      : `<div class="ch-actions ${canSwap ? '' : 'two'}">${lastStep ? '<button class="btn btn-ok" data-act="done">✓ Done</button>' : '<button class="btn btn-primary" data-act="next-step">Next step ➜</button>'}${canSwap ? `<button class="btn btn-glass" data-act="redraw" aria-label="Swap for a new card, ${swaps} left">↻ Swap <small style="opacity:.6">${swaps}</small></button>` : ''}</div>`}
   </div>`;
   setStage(key, html, (changed) => {
     t.flip = false;
@@ -1004,7 +1011,7 @@ function openDeck() {
 function renderDeckList() {
   const l = deckLayer; if (!l) return; l.editing = false;
   const list = Custom.cards.map((c) => `<div class="deck-card ${c.active ? '' : 'inactive'}"><h4>${esc(c.title || 'Untitled')}</h4><p>${esc(c.text)}</p>
-    <div class="tags"><span class="pill for">${esc(forLabel2(c.for))}</span><span class="pill">Lv ${c.lvl}</span><span class="pill">${c.timer ? '⏱ ' + c.timer + 's' : 'No timer'}</span><span class="pill">Odds ×${c.weight}</span></div>
+    <div class="tags"><span class="pill for">${esc(forLabel2(c.for))}</span><span class="pill">Lv ${c.lvl}</span><span class="pill">${c.timer ? '⏱ ' + c.timer + 's' : 'No timer'}</span><span class="pill">Odds ×${c.weight}</span>${c.steps ? '<span class="pill">Step-by-step</span>' : ''}</div>
     <div class="ops"><label class="check" style="font-size:.78rem;gap:6px"><input type="checkbox" data-deck-toggle="${esc(c.id)}" ${c.active ? 'checked' : ''}><span class="box" style="flex-basis:20px;height:20px"></span>Active</label><span style="flex:1"></span><button class="btn btn-glass sm" data-act="deck-edit" data-id="${esc(c.id)}">Edit</button><button class="btn btn-danger sm" data-act="deck-del" data-id="${esc(c.id)}">Delete</button></div></div>`).join('');
   l.set(`<p class="privacy" style="margin:0">Your cards are private. ${P.persistCustom ? 'They are saved only in this browser.' : 'Storage is off: they exist only until you close the app.'} They are never sent anywhere. Unlimited cards.</p>
     ${list || '<div class="empty">Your deck is empty.<br>Write your own private instructions and they join the dice-winning draw.</div>'}`);
@@ -1013,7 +1020,7 @@ function renderDeckList() {
 const forLabel2 = (f) => (f === 'both' ? 'Both' : (S ? rawNm(f) : (P.names[f] || (f === 'him' ? 'Him' : 'Her'))));
 function renderDeckForm(id) {
   const l = deckLayer; if (!l) return; l.editing = true;
-  const c = id ? Custom.cards.find((x) => x.id === id) : { title: '', text: '', for: 'both', lvl: Math.min(P.maxLevel, 3), timer: 0, weight: 3, active: true };
+  const c = id ? Custom.cards.find((x) => x.id === id) : { title: '', text: '', for: 'both', lvl: Math.min(P.maxLevel, 3), timer: 0, weight: 3, active: true, steps: false };
   const nmh = (P.names.him || (S && rawNm('him')) || 'Him'), nmr = (P.names.her || (S && rawNm('her')) || 'Her');
   l.set(`<form class="form" id="deck-form" data-id="${id ? esc(id) : ''}" onsubmit="return false">
     <label class="field"><span>Title</span><input id="df-title" maxlength="40" value="${esc(c.title)}" placeholder="e.g. The Velvet Hour" autocomplete="off"></label>
@@ -1022,6 +1029,7 @@ function renderDeckForm(id) {
       <label class="field"><span>Intensity</span><select id="df-lvl">${LEVELS.map((x) => `<option value="${x.id}" ${c.lvl === x.id ? 'selected' : ''}>${x.id} · ${esc(x.name)}</option>`).join('')}</select></label></div>
     <label class="field"><span>Countdown timer (optional)</span><select id="df-timer">${CARD_TIMER_OPTS.concat(CARD_TIMER_OPTS.includes(c.timer) ? [] : [c.timer]).sort((a, b) => a - b).map((s) => `<option value="${s}" ${c.timer === s ? 'selected' : ''}>${s ? (s >= 60 && s % 60 === 0 ? s / 60 + ' min' : s + ' sec') : 'No timer'}</option>`).join('')}</select></label>
     <label class="field"><span>Random selection probability</span><div class="range-row"><input type="range" id="df-weight" min="1" max="10" value="${c.weight}"><output id="df-weight-out">×${c.weight}</output></div><small class="hint" style="margin:0">×1 is as likely as any built-in card. ×10 is ten times as likely.</small></label>
+    <label class="check"><input type="checkbox" id="df-steps" ${c.steps ? 'checked' : ''}><span class="box"></span><span>Step-by-step: each line of the instructions becomes its own step</span></label>
     <label class="check"><input type="checkbox" id="df-active" ${c.active ? 'checked' : ''}><span class="box"></span><span>Active (can be drawn)</span></label>
     <p class="err" id="df-err" role="alert"></p></form>`);
   l.foot(`<button class="btn btn-primary" data-act="deck-save">Save card</button><button class="btn btn-glass" data-act="deck-cancel">Cancel</button>`);
@@ -1031,7 +1039,7 @@ function saveDeckForm() {
   const title = $('#df-title').value.trim(), text = $('#df-text').value.trim(), err = $('#df-err');
   if (!title) { err.textContent = 'Please give your card a title.'; $('#df-title').focus(); return; }
   if (!text) { err.textContent = 'Please write the instructions.'; $('#df-text').focus(); return; }
-  const c = Custom.sanitize({ id: f.dataset.id || uid(), title, text, for: $('#df-for').value, lvl: $('#df-lvl').value, timer: $('#df-timer').value, weight: $('#df-weight').value, active: $('#df-active').checked });
+  const c = Custom.sanitize({ id: f.dataset.id || uid(), title, text, for: $('#df-for').value, lvl: $('#df-lvl').value, timer: $('#df-timer').value, weight: $('#df-weight').value, active: $('#df-active').checked, steps: $('#df-steps').checked });
   Custom.upsert(c); toast(f.dataset.id ? 'Card updated.' : 'Card added to your deck.'); renderDeckList();
   if (S && S.phase === 'choose') render();
 }
@@ -1137,7 +1145,16 @@ const Actions = {
   'choose-cats': () => { ui.cv = 'cats'; render(); },
   'back-main': () => { if (ui.spin) return; ui.cv = 'main'; render(); },
   'back-cats': () => { ui.cv = 'cats'; render(); },
-  'choose-random': () => { if (S.phase === 'choose') drawAndStart(baseOpts()); },
+  'choose-random': () => {
+    if (S.phase !== 'choose') return;
+    if (S.mode === 'midnight' && RNG.int(100) < 45) { const o = Object.assign(baseOpts(), { cat: 'sequence' }); if (pickPool(o).length) { drawAndStart(o); return; } }
+    drawAndStart(baseOpts());
+  },
+  'next-step': () => {
+    const t = S.turn; if (!t || S.phase !== 'challenge' || t.resolved || S.stopped || S.paused) return;
+    const c = t.card; if (!c.steps || (t.step || 0) >= c.steps.length - 1) return;
+    t.step = (t.step || 0) + 1; t.flip = false; Timer.stop(); Sfx.play('flip'); Hap.v([25, 30, 25]); saveNow(); render();
+  },
   'choose-deck': () => { if (S.phase === 'choose') drawAndStart(Object.assign(baseOpts(), { customOnly: true, cat: 'custom', adultOnly: false, minLevel: 1 })); },
   'choose-write': () => openWriter(),
   td: (el) => { if (S.phase === 'choose') drawAndStart(Object.assign(baseOpts(), { type: el.dataset.t })); },
@@ -1192,7 +1209,7 @@ const Actions = {
     const t = S.turn; if (!t || S.phase !== 'challenge' || t.resolved || (t.redraws || 0) >= 3) return;
     let c; if (t.card.quiz) c = drawQuiz(); else if (t.src) c = draw(t.src); else return;
     if (!c) { toast('No other card available.'); return; }
-    t.redraws = (t.redraws || 0) + 1; t.card = c; t.flip = true; Timer.stop(); Sfx.play('flip'); saveNow(); render();
+    t.redraws = (t.redraws || 0) + 1; t.card = c; t.flip = true; t.step = 0; Timer.stop(); Sfx.play('flip'); saveNow(); render();
   },
   'timer-toggle': () => { Timer.toggle(); Hap.v(10); },
   /* deck manager */
