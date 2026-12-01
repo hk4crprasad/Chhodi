@@ -1,0 +1,1926 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#07030a">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Lucky Dice — Midnight Edition</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22g%22%20cx%3D%22.3%22%20cy%3D%22.25%22%20r%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23a31d4a%22%2F%3E%3Cstop%20offset%3D%22.6%22%20stop-color%3D%22%234a0d27%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%231a0511%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22%2307030a%22%2F%3E%3Crect%20x%3D%2296%22%20y%3D%2296%22%20width%3D%22320%22%20height%3D%22320%22%20rx%3D%2272%22%20fill%3D%22url(%23g)%22%20stroke%3D%22%23e8c27a%22%20stroke-width%3D%228%22%2F%3E%3Cg%20fill%3D%22%23f3d9a0%22%3E%3Ccircle%20cx%3D%22176%22%20cy%3D%22176%22%20r%3D%2230%22%2F%3E%3Ccircle%20cx%3D%22336%22%20cy%3D%22176%22%20r%3D%2230%22%2F%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22256%22%20r%3D%2230%22%2F%3E%3Ccircle%20cx%3D%22176%22%20cy%3D%22336%22%20r%3D%2230%22%2F%3E%3Ccircle%20cx%3D%22336%22%20cy%3D%22336%22%20r%3D%2230%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E%0A">
+<style>
+/* Lucky Dice — Midnight Edition · style.css */
+@property --a { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+
+:root {
+  --bg: #07030a;
+  --wine: #7a1236;
+  --crim: #d6123f;
+  --rose: #ff4d7d;
+  --blush: #ffb3c7;
+  --purple: #6d28d9;
+  --violet: #a78bfa;
+  --gold: #e8c27a;
+  --text: #f7edf1;
+  --muted: #b9a2ae;
+  --glass: rgba(255, 255, 255, .06);
+  --glass-b: rgba(255, 255, 255, .13);
+  --ok: #5ee0a0;
+  --font-display: "Cormorant Garamond", "Playfair Display", "Didot", "Bodoni MT", Georgia, "Times New Roman", serif;
+  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
+body {
+  font-family: var(--font-ui);
+  color: var(--text);
+  background:
+    radial-gradient(120% 70% at 50% -10%, #3b0b30 0%, transparent 60%),
+    radial-gradient(90% 60% at 100% 100%, #2b0a52 0%, transparent 58%),
+    radial-gradient(90% 60% at 0% 100%, #5a0f2a 0%, transparent 58%),
+    var(--bg);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  user-select: none; -webkit-user-select: none;
+  touch-action: manipulation;
+}
+input, textarea, select { user-select: text; -webkit-user-select: text; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; }
+button:disabled { cursor: not-allowed; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.vignette { position: fixed; inset: 0; pointer-events: none; z-index: 1; background: radial-gradient(120% 90% at 50% 50%, transparent 55%, rgba(0, 0, 0, .55) 100%); }
+
+#app { position: fixed; inset: 0; z-index: 2; max-width: 520px; margin: 0 auto; }
+
+/* ---------- screens ---------- */
+.screen {
+  position: absolute; inset: 0; display: none; flex-direction: column;
+  padding: calc(var(--sat) + 10px) calc(var(--sar) + 16px) calc(var(--sab) + 12px) calc(var(--sal) + 16px);
+  gap: 12px;
+}
+.screen.active { display: flex; animation: screenIn .55s var(--ease) both; }
+.screen.leaving { display: flex; animation: screenOut .28s ease both; pointer-events: none; }
+@keyframes screenIn { from { opacity: 0; transform: translateY(14px) scale(.985); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes screenOut { to { opacity: 0; transform: translateY(-8px) scale(.99); filter: blur(4px); } }
+
+.top-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; }
+.screen-title { font-family: var(--font-display); font-weight: 600; font-size: 1.45rem; letter-spacing: .02em; margin: 0; text-align: center; flex: 1; }
+.spacer { width: 44px; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 2px 2px 8px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.scroll::-webkit-scrollbar { display: none; }
+.actions { display: flex; flex-direction: column; gap: 10px; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.foot { text-align: center; font-size: .72rem; color: var(--muted); margin: 0; letter-spacing: .04em; }
+
+/* ---------- surfaces ---------- */
+.glass {
+  background: linear-gradient(160deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .03));
+  border: 1px solid var(--glass-b);
+  border-radius: 20px;
+  backdrop-filter: blur(16px) saturate(130%); -webkit-backdrop-filter: blur(16px) saturate(130%);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .08);
+}
+.pad { padding: 16px; }
+.glow {
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(160deg, rgba(30, 8, 26, .92), rgba(14, 5, 18, .92)) padding-box,
+    conic-gradient(from var(--a), #ff4d7d, #6d28d9, #e8c27a, #d6123f, #ff4d7d) border-box;
+  animation: spinGlow 6s linear infinite;
+  box-shadow: 0 0 28px rgba(214, 18, 63, .28), 0 0 60px rgba(109, 40, 217, .16);
+}
+@keyframes spinGlow { to { --a: 360deg; } }
+.sec { font-family: var(--font-display); font-size: 1.2rem; font-weight: 600; margin: 0 0 10px; letter-spacing: .03em; color: var(--blush); }
+.hint { margin: -4px 0 10px; font-size: .82rem; color: var(--muted); line-height: 1.4; }
+.err { color: #ff8aa6; font-size: .86rem; margin: 0; min-height: 0; text-align: center; }
+.err:empty { display: none; }
+
+/* ---------- buttons ---------- */
+.btn {
+  min-height: 52px; padding: 0 22px; border-radius: 16px; font-weight: 650; letter-spacing: .03em; font-size: 1rem;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; position: relative; overflow: hidden;
+  transition: transform .15s var(--ease), filter .2s, box-shadow .25s, opacity .2s;
+}
+.btn:active:not(:disabled) { transform: scale(.97); }
+.btn:disabled { opacity: .42; filter: grayscale(.4); }
+.btn-primary {
+  background: linear-gradient(135deg, #e0124a 0%, #a3123f 45%, #5b21b6 100%);
+  box-shadow: 0 8px 28px rgba(214, 18, 63, .45), inset 0 1px 0 rgba(255, 255, 255, .25);
+}
+.btn-primary::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .22) 50%, transparent 70%); transform: translateX(-120%); animation: sheen 3.6s ease-in-out infinite; }
+@keyframes sheen { 55%, 100% { transform: translateX(120%); } }
+.btn-glass { background: var(--glass); border: 1px solid var(--glass-b); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.btn-ghost { color: var(--muted); }
+.btn-danger { background: linear-gradient(135deg, #7a1236, #3d0a22); border: 1px solid rgba(255, 77, 125, .4); }
+.btn-gold { background: linear-gradient(135deg, #f1d28f, #b88a3a); color: #2a1305; box-shadow: 0 8px 26px rgba(232, 194, 122, .35); }
+.btn.sm { min-height: 40px; padding: 0 14px; font-size: .88rem; border-radius: 12px; }
+.icon-btn {
+  width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center;
+  background: var(--glass); border: 1px solid var(--glass-b); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.icon-btn.sm { width: 38px; height: 38px; border-radius: 12px; }
+.icon-btn svg { width: 22px; height: 22px; }
+.icon-btn.sm svg { width: 19px; height: 19px; }
+
+/* ---------- forms ---------- */
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field > span { font-size: .72rem; text-transform: uppercase; letter-spacing: .16em; color: var(--muted); }
+input[type=text], input[type=number], input:not([type]), textarea, select {
+  width: 100%; font: inherit; color: var(--text); background: rgba(0, 0, 0, .35);
+  border: 1px solid var(--glass-b); border-radius: 12px; padding: 12px 14px; font-size: 1rem; outline: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+input:focus, textarea:focus, select:focus { border-color: var(--rose); box-shadow: 0 0 0 3px rgba(255, 77, 125, .2); }
+textarea { resize: none; min-height: 110px; line-height: 1.45; }
+select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 20px) 55%, calc(100% - 14px) 55%; background-size: 6px 6px; background-repeat: no-repeat; }
+select option { background: #1a0a16; color: var(--text); }
+.names { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.err-field input { border-color: #ff6b8e; }
+
+.check { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; font-size: .95rem; line-height: 1.4; }
+.check input { position: absolute; opacity: 0; pointer-events: none; }
+.check .box { flex: 0 0 24px; height: 24px; border-radius: 8px; border: 1.5px solid var(--glass-b); background: rgba(0, 0, 0, .3); display: grid; place-items: center; margin-top: 1px; transition: .2s; }
+.check input:checked + .box { background: linear-gradient(135deg, var(--crim), var(--purple)); border-color: transparent; }
+.check input:checked + .box::after { content: ""; width: 6px; height: 11px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-1px, -1px); }
+.check input:focus-visible + .box { outline: 2px solid var(--gold); outline-offset: 2px; }
+.rules { margin: 0 0 14px; padding-left: 18px; display: grid; gap: 8px; font-size: .9rem; color: #e8d6de; line-height: 1.4; }
+.rules li::marker { color: var(--rose); }
+
+.switch-row { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-top: 14px; }
+.switch-row span { display: flex; flex-direction: column; gap: 2px; }
+.switch-row small { color: var(--muted); font-size: .78rem; }
+input.switch { appearance: none; -webkit-appearance: none; flex: 0 0 52px; width: 52px; height: 30px; border-radius: 20px; background: rgba(255, 255, 255, .12); position: relative; cursor: pointer; transition: background .25s; padding: 0; border: 1px solid var(--glass-b); }
+input.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform .25s var(--ease); box-shadow: 0 2px 6px rgba(0, 0, 0, .4); }
+input.switch:checked { background: linear-gradient(135deg, var(--crim), var(--purple)); }
+input.switch:checked::after { transform: translateX(22px); }
+input.switch:disabled { opacity: .45; }
+input[type=range] { width: 100%; accent-color: var(--rose); height: 32px; background: none; padding: 0; border: 0; box-shadow: none; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { padding: 8px 12px; border-radius: 999px; font-size: .82rem; background: var(--glass); border: 1px solid var(--glass-b); transition: .2s; display: inline-flex; gap: 6px; align-items: center; }
+.chip.off { opacity: .5; text-decoration: line-through; border-style: dashed; }
+.chip.on { background: linear-gradient(135deg, rgba(214, 18, 63, .5), rgba(109, 40, 217, .5)); border-color: rgba(255, 77, 125, .5); }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; background: rgba(0, 0, 0, .3); padding: 4px; border-radius: 14px; border: 1px solid var(--glass-b); }
+.seg button { padding: 10px 4px; border-radius: 10px; font-size: .88rem; color: var(--muted); transition: .2s; }
+.seg button.on { background: linear-gradient(135deg, var(--crim), var(--purple)); color: #fff; box-shadow: 0 4px 14px rgba(214, 18, 63, .4); }
+
+/* setup: modes + levels */
+.mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mode { text-align: left; padding: 11px 12px; border-radius: 14px; background: var(--glass); border: 1px solid var(--glass-b); display: grid; gap: 3px; transition: .2s; position: relative; }
+.mode b { font-size: .92rem; display: flex; gap: 6px; align-items: center; }
+.mode small { color: var(--muted); font-size: .72rem; line-height: 1.3; }
+.mode.on { border-color: var(--rose); background: linear-gradient(135deg, rgba(214, 18, 63, .28), rgba(109, 40, 217, .28)); box-shadow: 0 0 22px rgba(214, 18, 63, .3); }
+.mode .tag18 { position: absolute; top: 8px; right: 8px; font-size: .6rem; padding: 2px 6px; border-radius: 6px; background: rgba(0, 0, 0, .5); color: var(--gold); border: 1px solid rgba(232, 194, 122, .4); }
+.levels { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.lvl { padding: 10px 2px 8px; border-radius: 12px; background: var(--glass); border: 1px solid var(--glass-b); display: grid; gap: 4px; justify-items: center; font-size: .66rem; color: var(--muted); transition: .2s; text-align: center; line-height: 1.15; }
+.lvl .n { font-family: var(--font-display); font-size: 1.4rem; color: var(--text); line-height: 1; }
+.lvl .flames { display: flex; gap: 2px; }
+.lvl .flames i { width: 5px; height: 5px; border-radius: 50%; background: rgba(255, 255, 255, .2); }
+.lvl .flames i.f { background: var(--rose); box-shadow: 0 0 6px var(--rose); }
+.lvl.on { border-color: var(--rose); background: linear-gradient(160deg, rgba(214, 18, 63, .35), rgba(109, 40, 217, .35)); color: #fff; }
+.lvl:disabled { opacity: .4; }
+
+/* ---------- home ---------- */
+#screen-home { justify-content: space-between; }
+.hero { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 0; }
+.hero-dice { margin-bottom: 14px; }
+.logo { font-family: var(--font-display); font-weight: 600; font-size: clamp(3rem, 15vw, 4.6rem); line-height: .95; margin: 0; letter-spacing: .01em; }
+.logo span { font-style: italic; background: linear-gradient(120deg, #ff4d7d, #e8c27a 50%, #a78bfa); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 22px rgba(255, 77, 125, .45)); }
+.edition { margin: 12px 0 0; text-transform: uppercase; letter-spacing: .5em; font-size: .72rem; color: var(--gold); padding-left: .5em; }
+.tagline { color: var(--muted); font-family: var(--font-display); font-style: italic; font-size: 1.2rem; margin: 14px 0 0; }
+
+/* ---------- 3D dice ---------- */
+.dice-scene { --s: 104px; width: var(--s); height: var(--s); perspective: 620px; margin: 0 auto; }
+.dice-tilt { width: 100%; height: 100%; transform-style: preserve-3d; transform: rotateX(-22deg) rotateY(-28deg); }
+.dice { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transform: rotateX(0) rotateY(0); }
+.dice .face {
+  position: absolute; inset: 0; border-radius: 16px; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); padding: 15px; backface-visibility: hidden;
+  background: radial-gradient(circle at 28% 22%, #a31d4a 0%, #5a0f2d 55%, #2a0716 100%);
+  border: 1.5px solid rgba(232, 194, 122, .55);
+  box-shadow: inset 0 0 26px rgba(0, 0, 0, .6), inset 0 0 0 2px rgba(255, 255, 255, .05);
+}
+.dice .face::before { content: ""; position: absolute; inset: 0; border-radius: 15px; background: linear-gradient(135deg, rgba(255, 255, 255, .18), transparent 40%); pointer-events: none; }
+.pip { border-radius: 50%; align-self: center; justify-self: center; width: 78%; aspect-ratio: 1; background: radial-gradient(circle at 35% 30%, #fff8e6, #e8c27a 60%, #9c722a); box-shadow: 0 0 10px rgba(232, 194, 122, .6), inset 0 -2px 3px rgba(0, 0, 0, .35); }
+.dice .f1 { transform: translateZ(calc(var(--s) / 2)); }
+.dice .f6 { transform: rotateY(180deg) translateZ(calc(var(--s) / 2)); }
+.dice .f2 { transform: rotateY(90deg) translateZ(calc(var(--s) / 2)); }
+.dice .f5 { transform: rotateY(-90deg) translateZ(calc(var(--s) / 2)); }
+.dice .f3 { transform: rotateX(90deg) translateZ(calc(var(--s) / 2)); }
+.dice .f4 { transform: rotateX(-90deg) translateZ(calc(var(--s) / 2)); }
+.hero-dice .dice { animation: heroSpin 14s linear infinite; }
+@keyframes heroSpin { to { transform: rotateX(360deg) rotateY(360deg); } }
+
+.dice-area { position: relative; display: grid; place-items: center; height: 176px; flex: 0 0 auto; padding-top: 22px; }
+.dice-area .dice-scene { --s: 112px; }
+.dice-hop { width: 100%; height: 100%; transform-style: preserve-3d; }
+.dice-hop.rolling { animation: hop 1.75s cubic-bezier(.3, .6, .4, 1); }
+@keyframes hop {
+  0% { transform: translateY(0) scale(1); } 18% { transform: translateY(-52px) scale(1.12); } 36% { transform: translateY(0) scale(.96); }
+  52% { transform: translateY(-26px) scale(1.05); } 68% { transform: translateY(0); } 80% { transform: translateY(-8px); } 100% { transform: translateY(0); }
+}
+.dice-shadow { position: absolute; bottom: 8px; left: 50%; width: 92px; height: 18px; margin-left: -46px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 77, 125, .5), transparent); filter: blur(3px); }
+.dice-hop.rolling ~ .dice-shadow { animation: shadow 1.75s cubic-bezier(.3, .6, .4, 1); }
+@keyframes shadow { 18% { transform: scale(.5); opacity: .4; } 36% { transform: scale(1); } 52% { transform: scale(.7); opacity: .6; } 68%, 100% { transform: scale(1); opacity: 1; } }
+.dice-idle .dice-tilt { animation: floaty 4s ease-in-out infinite; }
+@keyframes floaty { 50% { transform: rotateX(-22deg) rotateY(-28deg) translateY(-6px); } }
+
+/* ---------- HUD ---------- */
+.hud { display: flex; flex-direction: column; gap: 8px; }
+.hud-row { display: flex; align-items: center; gap: 8px; }
+.round-pill { flex: 1; text-align: center; font-family: var(--font-display); font-size: 1.1rem; letter-spacing: .05em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.round-pill small { display: block; font-family: var(--font-ui); font-size: .62rem; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); margin-top: 1px; }
+.lvl-chip { height: 38px; padding: 0 12px; border-radius: 12px; background: var(--glass); border: 1px solid var(--glass-b); font-size: .78rem; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.lvl-chip b { color: var(--rose); font-family: var(--font-display); font-size: 1.1rem; }
+.scorebar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 16px; background: var(--glass); border: 1px solid var(--glass-b); width: 100%; text-align: left; }
+.sb-p { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.sb-p.r { flex-direction: row-reverse; text-align: right; }
+.sb-p .nm { font-size: .82rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
+.sb-p .pt { font-family: var(--font-display); font-size: 1.5rem; line-height: 1; color: var(--gold); min-width: 1.2ch; text-align: center; }
+.sb-p.turn .nm { color: var(--rose); font-weight: 700; }
+.sb-vs { color: var(--muted); font-size: .65rem; letter-spacing: .2em; }
+.bump { animation: bump .5s var(--ease); }
+@keyframes bump { 40% { transform: scale(1.5); color: #fff; } }
+
+/* ---------- stage ---------- */
+.stage { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; position: relative; }
+.stage::-webkit-scrollbar { display: none; }
+.stage > * { flex: 1 0 auto; }
+.enter { animation: stageIn .5s var(--ease) both; }
+@keyframes stageIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.roll-stage, .choose, .challenge { display: flex; flex-direction: column; gap: 12px; }
+.challenge { justify-content: center; }
+.roll-stage { padding-top: 6px; }
+.roll-stage { justify-content: flex-start; }
+.round-tag { text-align: center; font-size: .66rem; letter-spacing: .26em; text-transform: uppercase; color: var(--muted); padding-left: .26em; }
+.roll-panel { display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
+.who { text-align: center; font-family: var(--font-display); font-size: 1.45rem; line-height: 1.15; }
+.who b { color: var(--rose); font-style: italic; }
+.who small { display: block; font-family: var(--font-ui); font-size: .75rem; color: var(--muted); margin-top: 3px; letter-spacing: .02em; }
+.num-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; }
+.num { aspect-ratio: 1; min-height: 48px; border-radius: 14px; background: var(--glass); border: 1px solid var(--glass-b); font-family: var(--font-display); font-size: 1.7rem; font-weight: 600; display: grid; place-items: center; position: relative; transition: transform .15s var(--ease), background .2s, box-shadow .2s; }
+.num:active:not(:disabled) { transform: scale(.92); }
+.num.sel { background: linear-gradient(135deg, var(--crim), var(--purple)); box-shadow: 0 0 22px rgba(214, 18, 63, .6); border-color: transparent; transform: translateY(-3px); }
+.num.taken { opacity: .45; background: rgba(0, 0, 0, .35); border-style: dashed; }
+.num.taken small { position: absolute; bottom: 2px; font-family: var(--font-ui); font-size: .5rem; letter-spacing: .04em; max-width: 90%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.steps { display: flex; justify-content: center; gap: 18px; font-size: .75rem; color: var(--muted); }
+.steps span { display: inline-flex; gap: 6px; align-items: center; }
+.steps i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255, 255, 255, .2); }
+.steps .ok i { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+.steps .ok { color: var(--text); }
+.locked-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.lp { padding: 10px; border-radius: 16px; text-align: center; background: var(--glass); border: 1px solid var(--glass-b); }
+.lp small { display: block; font-size: .66rem; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lp b { font-family: var(--font-display); font-size: 1.9rem; color: var(--gold); letter-spacing: .1em; }
+.lp.win { border-color: var(--gold); box-shadow: 0 0 24px rgba(232, 194, 122, .4); background: linear-gradient(160deg, rgba(232, 194, 122, .2), rgba(255, 255, 255, .04)); }
+.result-banner { text-align: center; font-family: var(--font-display); font-size: 1.7rem; line-height: 1.1; }
+.result-banner em { color: var(--rose); font-style: italic; }
+.result-banner small { display: block; margin-top: 4px; font-family: var(--font-ui); font-size: .82rem; color: var(--muted); }
+.result-banner.miss em { color: var(--violet); }
+.power-ping { text-align: center; padding: 8px; border-radius: 14px; font-size: .85rem; background: linear-gradient(90deg, rgba(232, 194, 122, .12), rgba(167, 139, 250, .12)); border: 1px solid rgba(232, 194, 122, .35); color: var(--gold); animation: pulse 1.8s ease-in-out infinite; }
+@keyframes pulse { 50% { box-shadow: 0 0 20px rgba(232, 194, 122, .35); } }
+
+/* choose */
+.banner { text-align: center; }
+.banner .crown { font-size: 1.6rem; }
+.banner h2 { font-family: var(--font-display); font-weight: 600; font-size: 1.55rem; margin: 2px 0 0; line-height: 1.1; }
+.banner h2 em { color: var(--rose); }
+.banner p { margin: 4px 0 0; color: var(--muted); font-size: .85rem; }
+.choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.choice { min-height: 92px; padding: 12px; border-radius: 18px; text-align: left; background: var(--glass); border: 1px solid var(--glass-b); display: flex; flex-direction: column; justify-content: space-between; gap: 4px; transition: transform .15s var(--ease), box-shadow .25s, border-color .2s; }
+.choice:active:not(:disabled) { transform: scale(.97); }
+.choice:hover:not(:disabled) { border-color: var(--rose); box-shadow: 0 0 22px rgba(214, 18, 63, .3); }
+.choice:disabled { opacity: .4; }
+.choice .ic { font-size: 1.5rem; }
+.choice b { font-size: .95rem; }
+.choice small { color: var(--muted); font-size: .72rem; line-height: 1.25; }
+.choice.wide { grid-column: 1 / -1; min-height: 74px; }
+.choice.big { min-height: 130px; align-items: center; justify-content: center; text-align: center; }
+.choice.big .ic { font-size: 2.4rem; }
+.deck-row { display: flex; align-items: center; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.deck-row > span { font-size: .66rem; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+.mini-seg { display: inline-flex; background: rgba(0, 0, 0, .3); border: 1px solid var(--glass-b); border-radius: 12px; padding: 3px; }
+.mini-seg button { padding: 6px 11px; font-size: .78rem; border-radius: 9px; color: var(--muted); max-width: 84px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mini-seg button.on { background: linear-gradient(135deg, var(--crim), var(--purple)); color: #fff; }
+.power-card { padding: 12px 14px; border-radius: 18px; display: grid; gap: 8px; }
+.power-card .pc-h { display: flex; align-items: center; gap: 10px; }
+.power-card .pc-ic { font-size: 2rem; filter: drop-shadow(0 0 10px rgba(232, 194, 122, .7)); }
+.power-card b { font-family: var(--font-display); font-size: 1.25rem; color: var(--gold); display: block; line-height: 1.1; }
+.power-card small { color: #e5d1d9; font-size: .8rem; line-height: 1.3; }
+.power-card .pc-a { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; }
+.back-row { display: flex; align-items: center; gap: 10px; }
+.back-row h3 { margin: 0; font-family: var(--font-display); font-size: 1.3rem; font-weight: 600; flex: 1; }
+.cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; overflow-y: auto; padding: 2px 2px 6px; scrollbar-width: none; flex: 1; min-height: 0; align-content: start; }
+.cat-grid::-webkit-scrollbar { display: none; }
+.cat { padding: 11px 10px; border-radius: 16px; background: var(--glass); border: 1px solid var(--glass-b); text-align: left; display: grid; gap: 2px; transition: .2s; position: relative; }
+.cat:active:not(:disabled) { transform: scale(.97); }
+.cat:hover:not(:disabled) { border-color: var(--rose); }
+.cat:disabled { opacity: .35; }
+.cat .ci { font-size: 1.35rem; }
+.cat b { font-size: .86rem; line-height: 1.2; }
+.cat small { color: var(--muted); font-size: .68rem; }
+.cat.adult { border-color: rgba(232, 194, 122, .35); }
+.cat.adult::after { content: "18+"; position: absolute; top: 8px; right: 8px; font-size: .58rem; color: var(--gold); border: 1px solid rgba(232, 194, 122, .4); border-radius: 6px; padding: 1px 5px; }
+.cat.mine { border-color: rgba(167, 139, 250, .5); }
+.empty { text-align: center; color: var(--muted); font-size: .9rem; padding: 18px; line-height: 1.5; }
+
+/* wheel */
+.wheel-wrap { --w: min(74vw, 270px, 34dvh); position: relative; width: var(--w); aspect-ratio: 1; margin: 6px auto; flex: 0 0 auto; }
+.wheel { position: absolute; inset: 0; border-radius: 50%; border: 4px solid var(--gold); box-shadow: 0 0 34px rgba(214, 18, 63, .5), inset 0 0 28px rgba(0, 0, 0, .6); transition: transform 4.2s cubic-bezier(.12, .6, .08, 1); overflow: hidden; }
+.wheel .lab { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+.wheel .lab span { position: absolute; left: -14px; top: calc(var(--w) * -0.36); width: 28px; text-align: center; font-size: 1.35rem; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .6)); }
+.wheel-hub { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f1d28f, #8a6420); border: 2px solid #2a1305; display: grid; place-items: center; font-size: 1.2rem; z-index: 2; box-shadow: 0 4px 14px rgba(0, 0, 0, .6); }
+.wheel-ptr { position: absolute; left: 50%; top: -10px; margin-left: -11px; width: 22px; height: 30px; z-index: 3; background: linear-gradient(180deg, #fff3cf, var(--gold)); clip-path: polygon(50% 100%, 0 0, 100% 0); filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .6)); }
+.wheel-name { text-align: center; font-family: var(--font-display); font-size: 1.35rem; min-height: 1.6em; color: var(--gold); }
+
+/* mystery */
+.mystery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; perspective: 800px; margin-top: 6px; }
+.mcard { aspect-ratio: 3 / 4.4; position: relative; transform-style: preserve-3d; transition: transform .8s var(--ease); border-radius: 16px; }
+.mcard .mf, .mcard .mb { position: absolute; inset: 0; border-radius: 16px; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: grid; place-items: center; }
+.mcard .mf { background: radial-gradient(circle at 30% 20%, #6d1a52, #2a0a3d 70%); border: 1.5px solid rgba(232, 194, 122, .6); font-size: 2.2rem; box-shadow: 0 8px 24px rgba(0, 0, 0, .5), 0 0 24px rgba(109, 40, 217, .35); animation: mfloat 3s ease-in-out infinite; }
+.mcard:nth-child(2) .mf { animation-delay: -1s; } .mcard:nth-child(3) .mf { animation-delay: -2s; }
+@keyframes mfloat { 50% { transform: translateY(-5px); } }
+.mcard .mb { transform: rotateY(180deg); background: linear-gradient(160deg, #3d0a22, #14051c); border: 1.5px solid var(--gold); font-size: 2rem; }
+.mcard.flip { transform: rotateY(180deg); }
+.mcard.fade { opacity: .25; transition: opacity .5s; }
+
+/* challenge */
+.ch-meta { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.pill { font-size: .66rem; letter-spacing: .12em; text-transform: uppercase; padding: 5px 10px; border-radius: 999px; background: var(--glass); border: 1px solid var(--glass-b); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.pill.for { background: linear-gradient(135deg, rgba(214, 18, 63, .5), rgba(109, 40, 217, .5)); border-color: rgba(255, 77, 125, .5); }
+.pill.gold { color: var(--gold); border-color: rgba(232, 194, 122, .5); }
+.card-face { border-radius: 24px; padding: 22px 18px; text-align: center; display: flex; flex-direction: column; justify-content: center; gap: 8px; min-height: 200px; flex: 0 1 auto; margin: auto 0; position: relative; overflow: hidden; }
+.card-face .cf-ic { font-size: 1.8rem; filter: drop-shadow(0 0 10px rgba(255, 77, 125, .6)); }
+.card-face h3 { font-family: var(--font-display); font-style: italic; font-weight: 600; font-size: 1.15rem; color: var(--gold); margin: 0; }
+.card-face p { font-family: var(--font-display); font-size: clamp(1.18rem, 4.9vw, 1.5rem); line-height: 1.3; margin: 0; font-weight: 500; text-wrap: balance; }
+.card-face.quiz p { font-size: clamp(1.15rem, 4.6vw, 1.4rem); }
+.card-face.jackpot { animation: spinGlow 3s linear infinite; background: linear-gradient(160deg, rgba(60, 38, 8, .95), rgba(20, 8, 18, .95)) padding-box, conic-gradient(from var(--a), #fff3cf, #e8c27a, #b88a3a, #fff3cf) border-box; box-shadow: 0 0 40px rgba(232, 194, 122, .4); }
+.card-face.flipin { animation: cardFlip .9s var(--ease) both, spinGlow 6s linear infinite; }
+.card-face.jackpot.flipin { animation: cardFlip .9s var(--ease) both, spinGlow 3s linear infinite; }
+@keyframes cardFlip { from { transform: perspective(800px) rotateY(90deg) scale(.9); opacity: 0; } to { transform: perspective(800px) rotateY(0) scale(1); opacity: 1; } }
+.timer-box { display: flex; align-items: center; justify-content: center; gap: 16px; }
+.timer { position: relative; width: 84px; height: 84px; flex: 0 0 auto; }
+.timer svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.timer circle { fill: none; stroke-width: 6; }
+.timer .trk { stroke: rgba(255, 255, 255, .1); }
+.timer .bar { stroke: url(#tg); stroke: var(--rose); stroke-linecap: round; filter: drop-shadow(0 0 6px var(--rose)); transition: stroke .3s; }
+.timer.low .bar { stroke: #ffd24d; filter: drop-shadow(0 0 8px #ffd24d); }
+.timer.low .t-read { animation: pulse2 1s ease-in-out infinite; }
+.timer.done .bar { stroke: var(--ok); }
+@keyframes pulse2 { 50% { transform: translate(-50%, -50%) scale(1.18); } }
+.t-read { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-family: var(--font-display); font-size: 1.6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ch-actions { display: grid; grid-template-columns: 1.5fr 1fr; gap: 10px; }
+.ch-actions.two { grid-template-columns: 1fr 1fr; }
+.btn-ok { background: linear-gradient(135deg, #1fa971, #0f6b5a); box-shadow: 0 8px 24px rgba(31, 169, 113, .35), inset 0 1px 0 rgba(255, 255, 255, .25); }
+
+/* ---------- dock ---------- */
+.dock { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; padding: 6px; border-radius: 22px; background: rgba(10, 3, 14, .7); border: 1px solid var(--glass-b); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+.dock-btn { height: 52px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: #e8d6de; transition: .2s; }
+.dock-btn svg { width: 22px; height: 22px; }
+.dock-btn:active:not(:disabled) { background: rgba(255, 255, 255, .1); transform: scale(.96); }
+.dock-btn:disabled { opacity: .35; }
+.dock-btn.stop { color: #ff8aa6; }
+
+/* ---------- modal / sheet ---------- */
+#modal-root { position: fixed; inset: 0; z-index: 50; pointer-events: none; }
+.backdrop { position: absolute; inset: 0; background: rgba(4, 1, 8, .72); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); pointer-events: auto; display: flex; align-items: flex-end; justify-content: center; animation: fadeIn .25s ease both; }
+.backdrop.center { align-items: center; padding: 20px; }
+@keyframes fadeIn { from { opacity: 0; } }
+.sheet { width: 100%; max-width: 520px; max-height: 92dvh; display: flex; flex-direction: column; padding: 18px 16px calc(var(--sab) + 16px); border-radius: 26px 26px 0 0; background: linear-gradient(170deg, rgba(40, 10, 34, .96), rgba(14, 5, 20, .98)); border: 1px solid var(--glass-b); border-bottom: 0; box-shadow: 0 -20px 60px rgba(0, 0, 0, .6); animation: sheetUp .38s var(--ease) both; }
+.center .sheet { border-radius: 26px; border: 1px solid var(--glass-b); max-height: 86dvh; padding-bottom: 18px; animation: pop .35s var(--ease) both; text-align: center; }
+@keyframes sheetUp { from { transform: translateY(40px); opacity: 0; } }
+@keyframes pop { from { transform: scale(.92); opacity: 0; } }
+.sheet-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.sheet-h h2 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1.55rem; }
+.sheet-b { overflow-y: auto; min-height: 0; flex: 1; display: flex; flex-direction: column; gap: 12px; scrollbar-width: none; padding-bottom: 4px; }
+.sheet-b::-webkit-scrollbar { display: none; }
+.sheet-f { display: grid; gap: 10px; margin-top: 14px; }
+.center .sheet-f { grid-auto-flow: row; }
+.big-ic { font-size: 3rem; margin-bottom: 4px; filter: drop-shadow(0 0 16px rgba(255, 77, 125, .6)); }
+.center .sheet h2 { font-size: 1.8rem; }
+.center .sheet p { color: var(--muted); line-height: 1.5; margin: 6px 0 0; }
+.menu-list { display: grid; gap: 8px; }
+.menu-item { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 16px; background: var(--glass); border: 1px solid var(--glass-b); text-align: left; font-weight: 600; }
+.menu-item span.i { font-size: 1.3rem; width: 28px; text-align: center; }
+.menu-item small { display: block; font-weight: 400; color: var(--muted); font-size: .74rem; margin-top: 1px; }
+.menu-item.danger { color: #ff8aa6; }
+
+.score-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sc { padding: 14px 12px; border-radius: 18px; background: var(--glass); border: 1px solid var(--glass-b); text-align: center; }
+.sc.lead { border-color: var(--gold); box-shadow: 0 0 24px rgba(232, 194, 122, .3); }
+.sc h3 { margin: 0; font-family: var(--font-display); font-size: 1.3rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sc .big { font-family: var(--font-display); font-size: 3.2rem; color: var(--gold); line-height: 1.05; }
+.sc ul { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 4px; font-size: .82rem; color: var(--muted); }
+.sc li { display: flex; justify-content: space-between; }
+.sc li b { color: var(--text); }
+.hist { display: grid; gap: 8px; }
+.h-item { padding: 12px; border-radius: 14px; background: var(--glass); border: 1px solid var(--glass-b); display: grid; gap: 4px; font-size: .86rem; }
+.h-item .hh { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; }
+.h-item .st { font-weight: 700; }
+.h-item .st.done { color: var(--ok); } .h-item .st.skipped { color: var(--violet); }
+.h-item p { margin: 0; line-height: 1.4; color: #eddde4; }
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.stat { padding: 12px; border-radius: 16px; background: var(--glass); border: 1px solid var(--glass-b); text-align: center; }
+.stat b { display: block; font-family: var(--font-display); font-size: 2rem; color: var(--gold); line-height: 1.1; }
+.stat small { color: var(--muted); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; }
+.set-group { display: grid; gap: 4px; padding: 14px; border-radius: 18px; background: var(--glass); border: 1px solid var(--glass-b); }
+.set-group h3 { margin: 0 0 6px; font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.set-group .switch-row { margin-top: 8px; }
+.deck-card { padding: 12px; border-radius: 16px; background: var(--glass); border: 1px solid var(--glass-b); display: grid; gap: 6px; }
+.deck-card.inactive { opacity: .5; }
+.deck-card h4 { margin: 0; font-family: var(--font-display); font-size: 1.15rem; font-weight: 600; }
+.deck-card p { margin: 0; font-size: .85rem; color: #dcc8d1; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.deck-card .tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.deck-card .tags .pill { font-size: .6rem; padding: 3px 8px; }
+.deck-card .ops { display: flex; gap: 8px; align-items: center; justify-content: flex-end; }
+.form { display: grid; gap: 12px; text-align: left; }
+.form .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.range-row { display: flex; align-items: center; gap: 10px; }
+.range-row output { min-width: 3ch; text-align: right; font-family: var(--font-display); font-size: 1.3rem; color: var(--gold); }
+.help p, .help li { font-size: .9rem; line-height: 1.5; color: #e8d6de; }
+.help h3 { font-family: var(--font-display); font-size: 1.2rem; color: var(--blush); margin: 8px 0 2px; }
+.help ul { padding-left: 18px; margin: 4px 0; }
+.privacy { font-size: .78rem; color: var(--muted); line-height: 1.4; }
+
+/* toast */
+#toast-root { position: fixed; left: 0; right: 0; bottom: calc(var(--sab) + 96px); z-index: 80; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; padding: 0 16px; }
+.toast { background: rgba(20, 6, 22, .92); border: 1px solid var(--glass-b); padding: 10px 16px; border-radius: 14px; font-size: .88rem; box-shadow: 0 10px 30px rgba(0, 0, 0, .5); animation: toastIn .35s var(--ease) both, toastOut .4s ease 2.4s both; max-width: 420px; text-align: center; backdrop-filter: blur(10px); }
+@keyframes toastIn { from { opacity: 0; transform: translateY(14px) scale(.96); } }
+@keyframes toastOut { to { opacity: 0; transform: translateY(-6px); } }
+
+/* ---------- responsive ---------- */
+@media (max-height: 700px) {
+  .dice-area { height: 134px; } .dice-area .dice-scene { --s: 90px; }
+  .hero-dice .dice-scene { --s: 84px; }
+  .num { min-height: 42px; } .who { font-size: 1.25rem; }
+  .card-face { min-height: 130px; padding: 14px; }
+  .timer { width: 70px; height: 70px; } .dock-btn { height: 46px; }
+  .choice { min-height: 78px; }
+}
+@media (max-height: 600px) {
+  .dice-area { height: 110px; } .dice-area .dice-scene { --s: 74px; }
+  .hud-row .round-pill small { display: none; }
+}
+@media (min-width: 521px) {
+  #app { border-left: 1px solid rgba(255, 255, 255, .06); border-right: 1px solid rgba(255, 255, 255, .06); background: rgba(0, 0, 0, .15); }
+  .sheet { border-radius: 26px; margin-bottom: 20px; border-bottom: 1px solid var(--glass-b); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .glow, .card-face.jackpot { animation: none; }
+}
+body.no-fx .hero-dice .dice, body.no-fx .glow, body.no-fx .btn-primary::after { animation: none; }
+
+.sheet.tall { min-height: 62dvh; }
+.center .sheet .sheet-b { align-items: center; }
+
+/* compact choose screen on short phones (keeps gameplay scroll-free) */
+@media (max-height: 700px) {
+  .banner .crown { display: none; }
+  .banner h2 { font-size: 1.35rem; }
+  .banner p { margin-top: 2px; font-size: .8rem; }
+  .choose { gap: 8px; }
+  .choice { min-height: 62px; padding: 9px 11px; }
+  .choice small { display: none; }
+  .choice .ic { font-size: 1.25rem; }
+  .choice.big { min-height: 104px; }
+  .choice.big small { display: block; }
+  .power-card { padding: 9px 12px; gap: 6px; }
+  .power-card .pc-ic { font-size: 1.6rem; }
+  .power-card b { font-size: 1.1rem; }
+  .power-card small { font-size: .74rem; }
+  .deck-row > span { display: none; }
+}
+
+.ch-actions .btn { white-space: nowrap; }
+
+/* step-by-step heat sequences */
+.step-lab { font-size: .68rem; letter-spacing: .26em; text-transform: uppercase; color: var(--gold); margin-top: 2px; }
+.step-dots { display: flex; gap: 6px; justify-content: center; margin-bottom: 4px; }
+.step-dots i { width: 26px; height: 4px; border-radius: 3px; background: rgba(255, 255, 255, .16); transition: background .3s, box-shadow .3s; }
+.step-dots i.on { background: var(--rose); box-shadow: 0 0 10px var(--rose); }
+
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+
+<div id="app">
+
+  <!-- HOME -->
+  <section class="screen" id="screen-home" data-screen="home">
+    <div class="top-row">
+      <button class="icon-btn" data-act="open-settings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm8.2-3.5c0-.4 0-.8-.1-1.2l2-1.6-2-3.4-2.4.9a8 8 0 0 0-2-1.2L15.3 3h-4l-.4 2.5a8 8 0 0 0-2 1.2l-2.4-.9-2 3.4 2 1.6a8 8 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-.9c.6.5 1.3.9 2 1.2l.4 2.5h4l.4-2.5c.7-.3 1.4-.7 2-1.2l2.4.9 2-3.4-2-1.6c.1-.4.1-.8.1-1.2Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
+      <button class="icon-btn js-fs" data-act="fullscreen" aria-label="Toggle fullscreen" hidden><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+    <div class="hero">
+      <div class="hero-dice" aria-hidden="true">
+        <div class="dice-scene"><div class="dice-tilt"><div class="dice" id="home-dice"></div></div></div>
+      </div>
+      <h1 class="logo">Lucky <span>Dice</span></h1>
+      <p class="edition">Midnight Edition</p>
+      <p class="tagline">Predict. Roll. Surrender to the night.</p>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" data-act="new-game">New Game</button>
+      <button class="btn btn-glass" data-act="continue" id="btn-continue" hidden>Continue Game</button>
+      <div class="row2">
+        <button class="btn btn-glass" data-act="open-deck">My Midnight Deck</button>
+        <button class="btn btn-glass" data-act="open-help">How to Play</button>
+      </div>
+    </div>
+    <p class="foot">18+ only · Works offline · Nothing ever leaves your device</p>
+  </section>
+
+  <!-- ONBOARDING -->
+  <section class="screen" id="screen-gate" data-screen="gate">
+    <div class="top-row"><button class="icon-btn" data-act="back-home" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 class="screen-title">Before the night begins</h2><span class="spacer"></span></div>
+    <div class="scroll">
+      <div class="glass glow pad">
+        <label class="check"><input type="checkbox" id="gate-age"><span class="box"></span><span>We are both <b>18 or older</b> and this is a game between consenting adults.</span></label>
+      </div>
+      <div class="glass pad">
+        <h3 class="sec">Our ground rules</h3>
+        <ul class="rules">
+          <li><b>Skip</b> and <b>Stop</b> are always on screen. Using them is always fine and never costs points.</li>
+          <li>Yes can become no at any moment. Either of us can slow down, change a card or end the night.</li>
+          <li>We check in with each other. Cards are invitations, not obligations.</li>
+          <li>Protection and preparedness are part of the fun, not a mood-killer.</li>
+        </ul>
+        <label class="check"><input type="checkbox" id="gate-agree"><span class="box"></span><span>We both agree to these ground rules.</span></label>
+      </div>
+      <div class="glass pad">
+        <h3 class="sec">Topics we'd rather leave out</h3>
+        <p class="hint">Tap to switch a topic off completely. You can change this any time in Settings.</p>
+        <div class="chips" id="gate-topics"></div>
+      </div>
+      <p class="err" id="gate-err" role="alert"></p>
+    </div>
+    <div class="actions"><button class="btn btn-primary" data-act="gate-continue">Agree &amp; Continue</button></div>
+  </section>
+
+  <!-- SETUP -->
+  <section class="screen" id="screen-setup" data-screen="setup">
+    <div class="top-row"><button class="icon-btn" data-act="back-home" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 class="screen-title">Set the scene</h2><span class="spacer"></span></div>
+    <div class="scroll">
+      <div class="glass pad names">
+        <label class="field"><span>Him</span><input id="name-him" maxlength="16" autocomplete="off" autocapitalize="words" placeholder="His name"></label>
+        <label class="field"><span>Her</span><input id="name-her" maxlength="16" autocomplete="off" autocapitalize="words" placeholder="Her name"></label>
+      </div>
+      <div class="glass pad">
+        <h3 class="sec">Game mode</h3>
+        <div class="mode-grid" id="mode-grid"></div>
+      </div>
+      <div class="glass pad">
+        <h3 class="sec">Maximum intensity</h3>
+        <div class="levels" id="setup-levels"></div>
+        <label class="switch-row"><span><b>Midnight Mode</b><small>18+ decks, Level 5 and adult categories</small></span><input type="checkbox" class="switch" id="setup-adult"></label>
+      </div>
+      <div class="glass pad">
+        <h3 class="sec">Challenge timer</h3>
+        <div class="seg" id="setup-timer"></div>
+      </div>
+      <p class="err" id="setup-err" role="alert"></p>
+    </div>
+    <div class="actions"><button class="btn btn-primary" data-act="setup-start">Begin the Night</button></div>
+  </section>
+
+  <!-- GAME -->
+  <section class="screen" id="screen-game" data-screen="game">
+    <header class="hud">
+      <div class="hud-row">
+        <button class="icon-btn sm" data-act="open-menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        <div class="round-pill" id="hud-round">Round 1</div>
+        <button class="lvl-chip" data-act="open-intensity" id="hud-level" aria-label="Change intensity"></button>
+        <button class="icon-btn sm js-fs" data-act="fullscreen" aria-label="Toggle fullscreen" hidden><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+      <button class="scorebar" data-act="open-score" id="hud-score" aria-label="Open scoreboard"></button>
+    </header>
+    <main id="stage" class="stage"></main>
+    <nav class="dock" aria-label="Game controls">
+      <button class="dock-btn" id="dock-skip" data-act="skip"><svg viewBox="0 0 24 24"><path d="M5 5l9 7-9 7V5Zm13 0v14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Skip</span></button>
+      <button class="dock-btn" id="dock-pause" data-act="pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Pause</span></button>
+      <button class="dock-btn stop" id="dock-stop" data-act="stop"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Stop</span></button>
+    </nav>
+  </section>
+</div>
+
+<div id="modal-root"></div>
+<div id="toast-root" aria-live="polite"></div>
+
+<script>window.LD_STANDALONE = true; window.LD_DATA = {"version":1,"levels":[{"id":1,"name":"Cute Love","color":"#ff7eb3"},{"id":2,"name":"Flirty","color":"#ff5c8a"},{"id":3,"name":"Hot Romance","color":"#e8264f"},{"id":4,"name":"Dark Romance","color":"#a3123f"},{"id":5,"name":"Midnight","color":"#7b2ff7"}],"categories":[{"id":"fun","name":"Fun & Madness","icon":"🎭","adult":false,"desc":"Silly, daring and playful","count":15},{"id":"cute","name":"Cute Love","icon":"💞","adult":false,"desc":"Sweet and heartfelt","count":15},{"id":"hot","name":"Hot Romance","icon":"🔥","adult":false,"desc":"Heat is rising","count":15},{"id":"dark","name":"Dark Romance","icon":"🥀","adult":false,"desc":"Velvet, shadow, devotion","count":15},{"id":"kiss","name":"Kissing & Affection","icon":"💋","adult":false,"desc":"Lips, hands, closeness","count":15},{"id":"tease","name":"Playful Teasing","icon":"😈","adult":false,"desc":"Almost, but not yet","count":15},{"id":"clothing","name":"Clothing Layers","icon":"🧥","adult":false,"desc":"One layer at a time","count":10},{"id":"truths","name":"Romantic Truths","icon":"🗝️","adult":false,"desc":"Honest, intimate questions","count":10},{"id":"wellness","name":"Intimacy & Wellness","icon":"🩺","adult":false,"desc":"Protection, health, preferences","count":10},{"id":"undress","name":"Playful Undressing","icon":"🧣","adult":true,"desc":"Slow reveals, your pace","count":8},{"id":"commands","name":"Bold Commands","icon":"👑","adult":true,"desc":"Romantic orders, playful power","count":8},{"id":"passion","name":"Passionate Kissing","icon":"🌹","adult":true,"desc":"Kissing and teasing, turned up","count":8},{"id":"seduce","name":"Seductive Atmosphere","icon":"🕯️","adult":true,"desc":"Dark, candlelit seduction","count":8},{"id":"intimate","name":"Intimate Communication","icon":"🫦","adult":true,"desc":"Say what you want, kindly","count":8},{"id":"protect","name":"Protection & Preparedness","icon":"🛡️","adult":true,"desc":"Condoms, contraception, readiness","count":8},{"id":"aftercare","name":"Romantic Aftercare","icon":"🌙","adult":true,"desc":"Tenderness after the heat","count":8},{"id":"turnon","name":"Turn Them On","icon":"💦","adult":true,"desc":"Make them crave you"},{"id":"dirty","name":"Dirty Talk","icon":"🗣️","adult":true,"desc":"Say it out loud"},{"id":"sequence","name":"Heat Sequences","icon":"🔥","adult":true,"desc":"Step by step, it escalates"}],"cards":[{"id":"fun-01","cat":"fun","lvl":1,"for":"both","text":"Staring contest. First to laugh or blink loses and owes the winner one dramatic, over-the-top compliment.","type":"dare","timer":30},{"id":"fun-02","cat":"fun","lvl":1,"for":"him","text":"Deliver a movie-trailer voiceover of how you two met. Make it sound epic.","type":"dare","timer":30},{"id":"fun-03","cat":"fun","lvl":1,"for":"her","text":"Strut your best runway walk across the room while your partner scores you like a strict judge.","type":"dare"},{"id":"fun-04","cat":"fun","lvl":1,"for":"both","text":"Swap one item of clothing, like a hoodie, scarf or socks, and wear it for the next three rounds.","type":"dare"},{"id":"fun-05","cat":"fun","lvl":2,"for":"him","text":"Invent a ridiculous pet name for your partner and defend it with a one-minute passionate speech.","type":"dare","timer":60},{"id":"fun-06","cat":"fun","lvl":1,"for":"both","text":"Mirror game: face each other and copy every move the other makes. Keep a straight face.","type":"dare","timer":30},{"id":"fun-07","cat":"fun","lvl":2,"for":"her","text":"Give a sultry weather report in your most seductive voice: rain, thunder and rising temperatures.","type":"dare","timer":30},{"id":"fun-08","cat":"fun","lvl":1,"for":"both","text":"Draw each other's portrait in 30 seconds without looking at the paper. Reveal at the same time.","type":"dare","timer":30},{"id":"fun-09","cat":"fun","lvl":2,"for":"him","text":"Slow-dance badly with an imaginary partner, then switch to the real one and do it properly.","type":"dare","timer":30},{"id":"fun-10","cat":"fun","lvl":1,"for":"her","text":"Make up a three-line love poem about your partner's most annoying habit.","type":"dare"},{"id":"fun-11","cat":"fun","lvl":2,"for":"both","text":"Thumb war. The winner invents a silly forfeit and the loser performs it with total commitment.","type":"dare"},{"id":"fun-12","cat":"fun","lvl":1,"for":"him","text":"Act out your partner's morning routine, grumbles included, until they guess what you are doing.","type":"dare"},{"id":"fun-13","cat":"fun","lvl":2,"for":"her","text":"Deliver a dramatic soap-opera confession of love, complete with a gasp and a single tear.","type":"dare"},{"id":"fun-14","cat":"fun","lvl":1,"for":"both","text":"Speak only in questions for one minute. First to make a statement owes a forehead kiss.","type":"dare","timer":60},{"id":"fun-15","cat":"fun","lvl":2,"for":"both","text":"Lip-sync a love song to each other with full eye contact. Commit to the cheesiness.","type":"dare","timer":60},{"id":"cute-01","cat":"cute","lvl":1,"for":"both","text":"Share the exact moment you knew you were falling for each other.","type":"truth"},{"id":"cute-02","cat":"cute","lvl":1,"for":"him","text":"Trace three sweet words on your partner's back with a fingertip and let them guess.","type":"dare"},{"id":"cute-03","cat":"cute","lvl":1,"for":"her","text":"Tell your partner three things they do that make you feel safe.","type":"truth"},{"id":"cute-04","cat":"cute","lvl":1,"for":"both","text":"Hug for a full minute without speaking, matching your breathing.","type":"dare","timer":60},{"id":"cute-05","cat":"cute","lvl":1,"for":"him","text":"Describe your partner in exactly five words, then explain each one.","type":"dare"},{"id":"cute-06","cat":"cute","lvl":1,"for":"her","text":"Plan a dream date out loud: where, what you'd wear and how the night ends.","type":"truth"},{"id":"cute-07","cat":"cute","lvl":1,"for":"both","text":"Name your imaginary future home together and describe one room in detail.","type":"dare"},{"id":"cute-08","cat":"cute","lvl":1,"for":"him","text":"Give your partner a slow forehead kiss and tell them something you've never said.","type":"dare"},{"id":"cute-09","cat":"cute","lvl":1,"for":"her","text":"Recreate your first photo together in the same pose, then take a new one.","type":"dare"},{"id":"cute-10","cat":"cute","lvl":1,"for":"both","text":"Take turns finishing the sentence 'I love it when we...' three times each.","type":"truth"},{"id":"cute-11","cat":"cute","lvl":2,"for":"him","text":"Hold your partner's hands and describe your favorite memory of the two of you in vivid detail.","type":"dare"},{"id":"cute-12","cat":"cute","lvl":2,"for":"her","text":"Whisper the sweetest thing you've been saving up for them.","type":"dare"},{"id":"cute-13","cat":"cute","lvl":1,"for":"both","text":"Invent a secret handshake together and promise to use it in public.","type":"dare"},{"id":"cute-14","cat":"cute","lvl":1,"for":"her","text":"Let your partner play with your hair while you describe your best dream for next year.","type":"dare"},{"id":"cute-15","cat":"cute","lvl":2,"for":"both","text":"Slow-dance to one song of the winner's choice with your foreheads touching.","type":"dare","timer":60},{"id":"hot-01","cat":"hot","lvl":3,"for":"him","text":"Trail your lips slowly along your partner's neck, stopping before they ask you to.","type":"dare","timer":30},{"id":"hot-02","cat":"hot","lvl":3,"for":"her","text":"Whisper in your partner's ear exactly what you'd like them to do later tonight.","type":"truth"},{"id":"hot-03","cat":"hot","lvl":3,"for":"both","text":"Sit close, eyes locked, and breathe together without touching. See who breaks first.","type":"dare","timer":30},{"id":"hot-04","cat":"hot","lvl":3,"for":"him","text":"Give your partner a slow, sensual shoulder and neck massage using only your fingertips.","type":"dare","timer":60},{"id":"hot-05","cat":"hot","lvl":3,"for":"her","text":"Trace a slow line from your partner's wrist to their shoulder and tell them what you're thinking.","type":"dare"},{"id":"hot-06","cat":"hot","lvl":3,"for":"both","text":"Take turns naming three things you find irresistible about each other.","type":"dare"},{"id":"hot-07","cat":"hot","lvl":4,"for":"him","text":"Kiss your partner in three places that are not their lips, then let them guess what you're planning next.","type":"dare"},{"id":"hot-08","cat":"hot","lvl":3,"for":"her","text":"Sit in your partner's lap and say one confident, sultry line you'd never say in public.","type":"dare"},{"id":"hot-09","cat":"hot","lvl":3,"for":"both","text":"One of you closes their eyes while the other leaves five slow kisses wherever they like, clothes on. Swap.","type":"dare","timer":60},{"id":"hot-10","cat":"hot","lvl":4,"for":"him","text":"Pull your partner close and describe the evening you'd plan for them if there were no interruptions.","type":"dare"},{"id":"hot-11","cat":"hot","lvl":4,"for":"her","text":"Play with your partner's collar, sleeve or buttons while telling them exactly what you're thinking.","type":"dare"},{"id":"hot-12","cat":"hot","lvl":3,"for":"both","text":"Slow-dance with no music, hips close, humming something sultry.","type":"dare","timer":60},{"id":"hot-13","cat":"hot","lvl":4,"for":"him","text":"Whisper the three words that drive you wild when your partner says them, then ask for one.","type":"dare"},{"id":"hot-14","cat":"hot","lvl":4,"for":"both","text":"Take turns leaving lingering kisses on pulse points: wrists, neck, inner elbow. Trade every 20 seconds.","type":"dare","timer":40},{"id":"hot-15","cat":"hot","lvl":4,"for":"her","text":"Describe the memory of the two of you that still makes you blush.","type":"truth"},{"id":"dark-01","cat":"dark","lvl":3,"for":"both","text":"Dim every light and light a candle if you have one. Whisper your darkest romantic confession in the glow.","type":"dare"},{"id":"dark-02","cat":"dark","lvl":3,"for":"him","text":"Take your partner's hand, say 'Mine tonight,' and kiss their knuckles like you mean it.","type":"dare"},{"id":"dark-03","cat":"dark","lvl":4,"for":"her","text":"Play a villain who has fallen hopelessly in love. Deliver one monologue with locked eyes.","type":"dare"},{"id":"dark-04","cat":"dark","lvl":3,"for":"both","text":"Choose a soundtrack for the evening and dance slowly in the dark, holding on tight.","type":"dare","timer":60},{"id":"dark-05","cat":"dark","lvl":4,"for":"him","text":"Tell your partner what you would risk everything for. Make it dramatic.","type":"truth"},{"id":"dark-06","cat":"dark","lvl":4,"for":"her","text":"Whisper a promise that sounds like a threat and feels like devotion.","type":"dare"},{"id":"dark-07","cat":"dark","lvl":3,"for":"both","text":"Trade one piece of jewelry or something you wear and keep it until the end of the night as a claim.","type":"dare"},{"id":"dark-08","cat":"dark","lvl":4,"for":"him","text":"Use only your voice: describe the next five minutes with your partner in a low, velvet whisper.","type":"dare"},{"id":"dark-09","cat":"dark","lvl":5,"for":"her","text":"Gently take your partner's wrists, guide their hands above their head, and kiss them until they smile. Release the moment they squeeze.","type":"dare"},{"id":"dark-10","cat":"dark","lvl":4,"for":"both","text":"Silent staring ritual: no words, no touching. Whoever looks away first grants the other a request.","type":"dare","timer":45},{"id":"dark-11","cat":"dark","lvl":5,"for":"him","text":"Lead your partner by the hand across the room, kiss them slowly against the wall and whisper what comes next.","type":"dare"},{"id":"dark-12","cat":"dark","lvl":4,"for":"her","text":"Write 'mine' somewhere on your partner with an invisible fingertip and let them guess where.","type":"dare"},{"id":"dark-13","cat":"dark","lvl":3,"for":"both","text":"Tell each other one fear of losing the other and one reason you're not going anywhere.","type":"truth"},{"id":"dark-14","cat":"dark","lvl":5,"for":"both","text":"Five minutes of slow, intense kissing in the dark, hands wherever feels right.","type":"dare","timer":60},{"id":"dark-15","cat":"dark","lvl":4,"for":"him","text":"Narrate, as if from a gothic novel, what your partner is doing right now and how it affects you.","type":"dare"},{"id":"kiss-01","cat":"kiss","lvl":1,"for":"both","text":"Seven gentle kisses on seven different places on the face.","type":"dare"},{"id":"kiss-02","cat":"kiss","lvl":1,"for":"him","text":"Kiss your partner's hand like a gentleman from a period drama and add one line of old-fashioned flattery.","type":"dare"},{"id":"kiss-03","cat":"kiss","lvl":1,"for":"her","text":"Give three butterfly kisses with your eyelashes against their cheek.","type":"dare"},{"id":"kiss-04","cat":"kiss","lvl":2,"for":"both","text":"A 20-second kiss. Afterwards, rate it from 1 to 10 together.","type":"dare","timer":20},{"id":"kiss-05","cat":"kiss","lvl":2,"for":"him","text":"Kiss your partner's forehead, nose, cheek, neck and lips in that order, as slowly as you can.","type":"dare"},{"id":"kiss-06","cat":"kiss","lvl":2,"for":"her","text":"Give a 'good morning' kiss, then an 'I missed you' kiss, then a 'don't leave' kiss.","type":"dare"},{"id":"kiss-07","cat":"kiss","lvl":3,"for":"both","text":"Kiss with eyes open for five seconds, then closed for ten. Which felt hotter?","type":"dare"},{"id":"kiss-08","cat":"kiss","lvl":2,"for":"him","text":"Steal a kiss when your partner least expects it within the next minute, or they choose your forfeit.","type":"dare","timer":60},{"id":"kiss-09","cat":"kiss","lvl":3,"for":"her","text":"Softly nibble your partner's lower lip, then ask for a kiss to make it better.","type":"dare"},{"id":"kiss-10","cat":"kiss","lvl":3,"for":"both","text":"Share one kiss in slow motion, as slow as you can make it last.","type":"dare","timer":30},{"id":"kiss-11","cat":"kiss","lvl":3,"for":"him","text":"Kiss along your partner's jawline to their ear and whisper the name you call them only in private.","type":"dare"},{"id":"kiss-12","cat":"kiss","lvl":4,"for":"her","text":"Kiss your partner like the final scene of a romantic film, dip included.","type":"dare"},{"id":"kiss-13","cat":"kiss","lvl":2,"for":"both","text":"Kiss a different place for every letter of your partner's name.","type":"dare"},{"id":"kiss-14","cat":"kiss","lvl":3,"for":"him","text":"Kiss for a full minute, trading who leads every ten seconds.","type":"dare","timer":60},{"id":"kiss-15","cat":"kiss","lvl":3,"for":"both","text":"The cinematic pause: kiss for 10 seconds, rest foreheads together for 5, repeat three times.","type":"dare","timer":45},{"id":"tease-01","cat":"tease","lvl":2,"for":"him","text":"Lean in as if to kiss your partner, stop an inch away, hold for 10 seconds, then walk away with a smile.","type":"dare"},{"id":"tease-02","cat":"tease","lvl":2,"for":"her","text":"Read aloud a fake text message describing what you want later, in a completely flat monotone.","type":"dare"},{"id":"tease-03","cat":"tease","lvl":2,"for":"both","text":"First to make the other laugh while staying sultry earns a small request.","type":"dare"},{"id":"tease-04","cat":"tease","lvl":3,"for":"him","text":"Brush your fingertips along your partner's arm while telling an unrelated story. They must not react.","type":"dare","timer":60},{"id":"tease-05","cat":"tease","lvl":3,"for":"her","text":"Reply 'later' to everything your partner says for the next minute.","type":"dare","timer":60},{"id":"tease-06","cat":"tease","lvl":2,"for":"both","text":"Describe each other's outfits like a flirtatious nature documentary narrator.","type":"dare"},{"id":"tease-07","cat":"tease","lvl":3,"for":"him","text":"Hold your partner's chin, say 'not yet,' and walk away for 30 seconds before coming back.","type":"dare","timer":30},{"id":"tease-08","cat":"tease","lvl":3,"for":"her","text":"Play with your hair, a necklace or a sleeve while looking at your partner. They describe what they're thinking.","type":"dare"},{"id":"tease-09","cat":"tease","lvl":3,"for":"both","text":"Whisper-only conversation for one minute. Closer is allowed, touching is not.","type":"dare","timer":60},{"id":"tease-10","cat":"tease","lvl":4,"for":"him","text":"Take off one accessory of your partner's, such as a watch, ring or earring, as slowly as possible while holding their gaze.","type":"dare"},{"id":"tease-11","cat":"tease","lvl":3,"for":"her","text":"Say your partner's name three ways: playful, sultry, then breathless.","type":"dare"},{"id":"tease-12","cat":"tease","lvl":4,"for":"both","text":"Almost-kiss: lips an inch apart for 30 seconds, no kissing. Whoever gives in first owes the other a wish.","type":"dare","timer":30},{"id":"tease-13","cat":"tease","lvl":3,"for":"him","text":"Lean on a wall, beckon with one finger, and say one line that makes your partner come over.","type":"dare"},{"id":"tease-14","cat":"tease","lvl":4,"for":"her","text":"Run one fingertip down your partner's spine, stop somewhere unexpected and say 'interesting.'","type":"dare"},{"id":"tease-15","cat":"tease","lvl":3,"for":"both","text":"Rate each other's flirting style, then give a quick masterclass in your own.","type":"dare"},{"id":"clothing-01","cat":"clothing","lvl":2,"for":"him","text":"Remove one sock or accessory of your partner's choosing, then do a dramatic twirl.","type":"dare"},{"id":"clothing-02","cat":"clothing","lvl":2,"for":"her","text":"Swap one layer with your partner: you wear their jacket or shirt and they wear yours.","type":"dare"},{"id":"clothing-03","cat":"clothing","lvl":3,"for":"both","text":"Each of you removes one layer of your choice with no commentary. Then compliment each other's choice.","type":"dare"},{"id":"clothing-04","cat":"clothing","lvl":3,"for":"him","text":"Let your partner take off one layer of your clothing as slowly as they like. You can't help.","type":"dare"},{"id":"clothing-05","cat":"clothing","lvl":3,"for":"her","text":"Unbutton, unzip or lift off one layer while keeping steady eye contact.","type":"dare"},{"id":"clothing-06","cat":"clothing","lvl":4,"for":"both","text":"Choose one layer for your partner to remove, and they choose one for you.","type":"dare"},{"id":"clothing-07","cat":"clothing","lvl":4,"for":"him","text":"Roll up your sleeves or open your collar like a perfume ad. Your partner rates the drama.","type":"dare"},{"id":"clothing-08","cat":"clothing","lvl":4,"for":"her","text":"Let your partner choose a layer. Remove it in slow motion while humming a soundtrack of your choice.","type":"dare"},{"id":"clothing-09","cat":"clothing","lvl":5,"for":"both","text":"Take turns removing a layer, one every 15 seconds, for one minute. Either of you can stop at any point.","type":"dare","timer":60},{"id":"clothing-10","cat":"clothing","lvl":5,"for":"her","text":"Strike one confident pose in the layers you chose to keep, while your partner narrates what they see like a poet.","type":"dare","timer":30},{"id":"truths-01","cat":"truths","lvl":1,"for":"both","text":"What is the most romantic thing your partner has ever done for you?","type":"truth"},{"id":"truths-02","cat":"truths","lvl":1,"for":"both","text":"What was the first thing you thought when we first kissed?","type":"truth"},{"id":"truths-03","cat":"truths","lvl":2,"for":"him","text":"What do you find attractive about me that I probably don't know?","type":"truth"},{"id":"truths-04","cat":"truths","lvl":2,"for":"her","text":"When did you last blush while thinking about me?","type":"truth"},{"id":"truths-05","cat":"truths","lvl":3,"for":"both","text":"Describe the moment you felt the strongest pull toward me.","type":"truth"},{"id":"truths-06","cat":"truths","lvl":3,"for":"him","text":"Name a place where you'd love to be alone with me.","type":"truth"},{"id":"truths-07","cat":"truths","lvl":4,"for":"her","text":"Which of my looks is the hardest for you to resist?","type":"truth"},{"id":"truths-08","cat":"truths","lvl":4,"for":"both","text":"What have you wanted to try with me but never said out loud?","type":"truth"},{"id":"truths-09","cat":"truths","lvl":5,"for":"him","text":"Describe your perfect night with me, from the first touch to the last whisper.","type":"truth"},{"id":"truths-10","cat":"truths","lvl":5,"for":"her","text":"What do you daydream about when you're away from me?","type":"truth"},{"id":"wellness-01","cat":"wellness","lvl":2,"for":"both","text":"Talk about the contraception you currently use or would prefer, and whether you're both comfortable with it.","type":"truth"},{"id":"wellness-02","cat":"wellness","lvl":2,"for":"both","text":"Check together that condoms are available: count them, read the expiry date and note where they're stored.","type":"dare"},{"id":"wellness-03","cat":"wellness","lvl":2,"for":"him","text":"Share when you were last tested for STIs, or when you'd like to be, and ask your partner the same.","type":"truth"},{"id":"wellness-04","cat":"wellness","lvl":2,"for":"her","text":"Name two things that help you feel relaxed and confident when things get intimate.","type":"truth"},{"id":"wellness-05","cat":"wellness","lvl":3,"for":"both","text":"Each name one thing you'd like more of and one thing you'd like less of, kindly and clearly.","type":"truth"},{"id":"wellness-06","cat":"wellness","lvl":2,"for":"both","text":"Agree a word or gesture that means 'slow down' and another that means 'stop', then practice using them.","type":"dare"},{"id":"wellness-07","cat":"wellness","lvl":3,"for":"him","text":"Tell your partner how you like to be asked for what you want, and what makes it easy for you to say yes or no.","type":"truth"},{"id":"wellness-08","cat":"wellness","lvl":2,"for":"both","text":"Make a backup plan: what you'd do if a condom broke, including emergency contraception, nearest pharmacy and clinic.","type":"truth"},{"id":"wellness-09","cat":"wellness","lvl":3,"for":"her","text":"Share one thing about your body or comfort that would help your partner take better care of you.","type":"truth"},{"id":"wellness-10","cat":"wellness","lvl":4,"for":"both","text":"Stock check: protection, condom-safe lubricant and supplies are fresh and within reach. Then say what you're looking forward to.","type":"truth"},{"id":"undress-01","cat":"undress","lvl":3,"for":"him","text":"Let your partner choose what you take off next. Do it playfully and without rushing.","type":"dare"},{"id":"undress-02","cat":"undress","lvl":3,"for":"her","text":"Close your eyes while your partner removes one layer of their clothing and describes it before you look.","type":"dare"},{"id":"undress-03","cat":"undress","lvl":4,"for":"both","text":"Take turns undoing buttons, zips or clasps on each other's clothing, one each, slowly.","type":"dare"},{"id":"undress-04","cat":"undress","lvl":4,"for":"him","text":"Undo one fastening on your partner's clothing using only one hand and a straight face.","type":"dare"},{"id":"undress-05","cat":"undress","lvl":4,"for":"her","text":"Slip out of one layer at the speed your partner's gaze deserves. Slower if they stay silent.","type":"dare"},{"id":"undress-06","cat":"undress","lvl":5,"for":"both","text":"You each have 60 seconds to remove two layers of your partner's clothing, gently, while they direct you.","type":"dare","timer":60},{"id":"undress-07","cat":"undress","lvl":5,"for":"him","text":"Stand still with your eyes closed while your partner undresses you one layer at a time. The only words allowed are 'more' or 'enough'.","type":"dare"},{"id":"undress-08","cat":"undress","lvl":5,"for":"her","text":"Choose your last layer and tell your partner it's theirs to keep or to remove. It's their call.","type":"dare"},{"id":"commands-01","cat":"commands","lvl":3,"for":"him","text":"Tell your partner to come closer and make it sound like a dare they want to accept.","type":"dare"},{"id":"commands-02","cat":"commands","lvl":3,"for":"her","text":"Tell your partner to sit still and hold eye contact while you whisper something outrageous but loving.","type":"dare"},{"id":"commands-03","cat":"commands","lvl":4,"for":"him","text":"Give your partner three commands, each more daring than the last: kisses and touches over clothes. They may say 'next' to swap any.","type":"dare"},{"id":"commands-04","cat":"commands","lvl":4,"for":"her","text":"Tell your partner exactly where to place their hands for the next minute.","type":"dare","timer":60},{"id":"commands-05","cat":"commands","lvl":4,"for":"both","text":"Take turns giving one-line commands: 'kiss me here', 'come here', 'slower'. Five each, and every one is obeyed or swapped.","type":"dare"},{"id":"commands-06","cat":"commands","lvl":5,"for":"him","text":"Say 'look at me' and kiss your partner only while their eyes stay on yours.","type":"dare"},{"id":"commands-07","cat":"commands","lvl":5,"for":"her","text":"Tell your partner what they're not allowed to touch yet and what the reward is for waiting.","type":"dare"},{"id":"commands-08","cat":"commands","lvl":5,"for":"both","text":"Grant each other a 60-second wish: one touch, one kiss, one whisper. Receive it, then swap.","type":"dare","timer":60},{"id":"passion-01","cat":"passion","lvl":3,"for":"both","text":"Kiss deeply for 30 seconds with no hands, only lips.","type":"dare","timer":30},{"id":"passion-02","cat":"passion","lvl":4,"for":"him","text":"Kiss your partner against the wall, pull back to whisper what you'd do next, then kiss again.","type":"dare"},{"id":"passion-03","cat":"passion","lvl":4,"for":"her","text":"Kiss along your partner's neck, collarbone and shoulder in a slow line, stopping whenever they sigh.","type":"dare"},{"id":"passion-04","cat":"passion","lvl":4,"for":"both","text":"Take turns being kissed with eyes closed for one minute each. The kisser decides where.","type":"dare","timer":60},{"id":"passion-05","cat":"passion","lvl":5,"for":"him","text":"Kiss, pause, whisper, kiss again. Five rounds, each more intense than the last.","type":"dare"},{"id":"passion-06","cat":"passion","lvl":5,"for":"her","text":"Kiss like you've been apart for months, then break and tell your partner what you'd do with a whole night.","type":"dare"},{"id":"passion-07","cat":"passion","lvl":5,"for":"both","text":"Three-minute kiss marathon: change pace every 30 seconds through slow, deep, playful, hungry, tender and a finale.","type":"dare","timer":180},{"id":"passion-08","cat":"passion","lvl":4,"for":"both","text":"Hands-in-hair rule: for two minutes you may only touch each other's hair and face. Make it count.","type":"dare","timer":120},{"id":"seduce-01","cat":"seduce","lvl":3,"for":"both","text":"Set the mood: lights low, music slower, one candle if possible. Begin with a toast to the night.","type":"dare"},{"id":"seduce-02","cat":"seduce","lvl":4,"for":"him","text":"Whisper something your partner would blush to hear in public. Keep it classy and dark.","type":"dare"},{"id":"seduce-03","cat":"seduce","lvl":4,"for":"her","text":"Wear one item of your partner's and describe how it feels to be claimed.","type":"dare"},{"id":"seduce-04","cat":"seduce","lvl":4,"for":"both","text":"Name the most seductive film scene you know, then recreate its first ten seconds.","type":"dare","timer":30},{"id":"seduce-05","cat":"seduce","lvl":5,"for":"him","text":"Lead the dance: pull your partner into a dip and kiss them like a villain in a gothic love story.","type":"dare"},{"id":"seduce-06","cat":"seduce","lvl":5,"for":"her","text":"Pour a drink (water counts), hand it over with a look that says everything and whisper what 'cheers' means tonight.","type":"dare"},{"id":"seduce-07","cat":"seduce","lvl":5,"for":"both","text":"Switch off the lights. Find each other by touch, hands and faces only, and share one whispered wish.","type":"dare","timer":60},{"id":"seduce-08","cat":"seduce","lvl":4,"for":"him","text":"Cover your partner's eyes with your hand and whisper their best features back to them.","type":"dare"},{"id":"intimate-01","cat":"intimate","lvl":3,"for":"both","text":"Each name one touch that always makes you melt and where it works best.","type":"dare"},{"id":"intimate-02","cat":"intimate","lvl":3,"for":"him","text":"Share the pace you like most, whether slow, steady or surprising, and why.","type":"truth"},{"id":"intimate-03","cat":"intimate","lvl":3,"for":"her","text":"Describe the setting, lighting and mood that make you feel most desired.","type":"truth"},{"id":"intimate-04","cat":"intimate","lvl":4,"for":"both","text":"Take turns finishing: 'I feel most turned on when...' Be honest and kind.","type":"truth"},{"id":"intimate-05","cat":"intimate","lvl":4,"for":"him","text":"Tell your partner what you'd like them to initiate more often.","type":"truth"},{"id":"intimate-06","cat":"intimate","lvl":4,"for":"her","text":"Choose a word or phrase you'd love to hear whispered to you in the dark.","type":"truth"},{"id":"intimate-07","cat":"intimate","lvl":5,"for":"both","text":"Rate from 1 to 5 how adventurous you feel tonight. Share your numbers and agree what's on the menu.","type":"truth"},{"id":"intimate-08","cat":"intimate","lvl":5,"for":"both","text":"Name one new thing you'd both like to try someday and one thing that is off the table for now. Honor both.","type":"truth"},{"id":"protect-01","cat":"protect","lvl":3,"for":"both","text":"Before things heat up, confirm protection: condoms within reach, within date, and agree who handles them.","type":"dare"},{"id":"protect-02","cat":"protect","lvl":3,"for":"him","text":"Check your wallet, bag or drawer for condoms, read out their expiry dates and replace anything old tomorrow.","type":"dare"},{"id":"protect-03","cat":"protect","lvl":3,"for":"her","text":"Tell your partner your preferences in condom size, material and texture.","type":"truth"},{"id":"protect-04","cat":"protect","lvl":3,"for":"both","text":"Talk through your contraception plan beyond condoms, such as pill, implant, IUD or tracking, and whether you want a backup.","type":"truth"},{"id":"protect-05","cat":"protect","lvl":4,"for":"him","text":"Do a quick, laughing refresher: open a condom wrapper without damaging it and check which way it unrolls.","type":"dare"},{"id":"protect-06","cat":"protect","lvl":4,"for":"her","text":"Ask your partner about their last health check and share when you had yours.","type":"truth"},{"id":"protect-07","cat":"protect","lvl":4,"for":"both","text":"Agree what you'd do the morning after if protection failed: pharmacy, emergency contraception information, who to call.","type":"truth"},{"id":"protect-08","cat":"protect","lvl":5,"for":"both","text":"Stock check for tonight: protection, condom-safe lubricant, water and a towel. Add anything missing to a shopping list, then reward yourselves with a kiss.","type":"dare"},{"id":"aftercare-01","cat":"aftercare","lvl":1,"for":"both","text":"Wrap each other in a blanket and share one thing you loved tonight.","type":"dare"},{"id":"aftercare-02","cat":"aftercare","lvl":1,"for":"him","text":"Bring your partner water and a snack, then ask what they need right now.","type":"dare"},{"id":"aftercare-03","cat":"aftercare","lvl":1,"for":"her","text":"Gently stroke your partner's hair or back while they relax.","type":"dare","timer":120},{"id":"aftercare-04","cat":"aftercare","lvl":2,"for":"both","text":"Check in: each rate how you feel from 1 to 10 and name one thing that would make it better.","type":"truth"},{"id":"aftercare-05","cat":"aftercare","lvl":1,"for":"both","text":"Breathe together, in for four and out for six.","type":"dare","timer":60},{"id":"aftercare-06","cat":"aftercare","lvl":2,"for":"him","text":"Tell your partner three things they did tonight that made you feel cherished.","type":"truth"},{"id":"aftercare-07","cat":"aftercare","lvl":2,"for":"her","text":"Offer a foot rub, hand massage or shoulder squeeze. Your partner chooses.","type":"dare","timer":90},{"id":"aftercare-08","cat":"aftercare","lvl":1,"for":"both","text":"Plan tomorrow morning together: breakfast, a cuddle, a walk, something tender.","type":"truth"},{"id":"turnon-01","cat":"turnon","lvl":3,"for":"him","text":"Tell her three things about her body that drive you crazy, and kiss each spot as you name it.","type":"dare"},{"id":"turnon-02","cat":"turnon","lvl":3,"for":"him","text":"Pull her toward you by the waist, press your body against hers and kiss her neck until she melts into you.","type":"dare","timer":45},{"id":"turnon-03","cat":"turnon","lvl":4,"for":"him","text":"Run your hands slowly over her hips, waist, back and thighs, clothes on. Don't rush. Make her feel how badly you want her.","type":"dare","timer":60},{"id":"turnon-04","cat":"turnon","lvl":4,"for":"him","text":"Whisper why she's the sexiest person you know, in detail, with your lips against her ear.","type":"dare"},{"id":"turnon-05","cat":"turnon","lvl":4,"for":"him","text":"Slide a hand slowly up her thigh and stop. Ask 'more?' and wait for her answer.","type":"dare"},{"id":"turnon-06","cat":"turnon","lvl":5,"for":"him","text":"Kiss her slowly from her lips down her neck to her collarbone, and keep going as far as she wants. Make her feel gorgeous and desired.","type":"dare","timer":90},{"id":"turnon-07","cat":"turnon","lvl":5,"for":"him","text":"Undress her one layer at a time and kiss every spot you uncover. Tell her what you love about each one.","type":"dare","timer":120},{"id":"turnon-08","cat":"turnon","lvl":5,"for":"him","text":"Use only your hands and mouth to turn her on as much as you can for two minutes, clothes on. She tells you what feels best.","type":"dare","timer":120},{"id":"turnon-09","cat":"turnon","lvl":3,"for":"her","text":"Sit on his lap, wrap your arms around his neck and kiss him slowly until he can't think of anything else.","type":"dare","timer":45},{"id":"turnon-10","cat":"turnon","lvl":3,"for":"her","text":"Whisper in his ear exactly what you're going to do to him later. Don't leave out the details.","type":"dare"},{"id":"turnon-11","cat":"turnon","lvl":4,"for":"her","text":"Run your hand slowly down his chest and over his jeans. Watch his face and tell him what you feel.","type":"dare","timer":45},{"id":"turnon-12","cat":"turnon","lvl":4,"for":"her","text":"Grind slowly against him while you kiss his neck until you feel him getting hard. Then stop, smile and say 'not yet.'","type":"dare","timer":60},{"id":"turnon-13","cat":"turnon","lvl":4,"for":"her","text":"Tell him the sexiest thing you've thought about him this week, in detail, holding his gaze.","type":"dare"},{"id":"turnon-14","cat":"turnon","lvl":5,"for":"her","text":"Take your time undressing him: unbutton, slide off, kiss every inch you uncover. Stop when he's begging.","type":"dare","timer":120},{"id":"turnon-15","cat":"turnon","lvl":5,"for":"her","text":"Push him back on the couch, straddle him and tease him with slow kisses and slower hips until he's desperate for more.","type":"dare","timer":90},{"id":"turnon-16","cat":"turnon","lvl":5,"for":"her","text":"Use your hands over his clothes to get him as hard and breathless as you can for two minutes. He isn't allowed to touch you.","type":"dare","timer":120},{"id":"dirty-01","cat":"dirty","lvl":3,"for":"him","text":"Tell her in a low voice what you'd do to her if you had her alone right now. Be specific.","type":"dare"},{"id":"dirty-02","cat":"dirty","lvl":3,"for":"her","text":"Tell him the dirtiest compliment you can think of about his body.","type":"dare"},{"id":"dirty-03","cat":"dirty","lvl":3,"for":"both","text":"Take turns whispering one thing you want the other to do to you tonight. Five whispers each.","type":"dare","timer":90},{"id":"dirty-04","cat":"dirty","lvl":4,"for":"him","text":"Describe slowly, in detail, the way you'd undress her, as if narrating in her ear.","type":"dare"},{"id":"dirty-05","cat":"dirty","lvl":4,"for":"her","text":"Tell him exactly where you want his hands tonight and what you want him to do with them.","type":"dare"},{"id":"dirty-06","cat":"dirty","lvl":4,"for":"both","text":"Take turns finishing 'What I want right now is...' three times each, every answer bolder than the last.","type":"dare"},{"id":"dirty-07","cat":"dirty","lvl":4,"for":"him","text":"Tell her what you think about when you're alone and thinking of her.","type":"dare"},{"id":"dirty-08","cat":"dirty","lvl":5,"for":"her","text":"Whisper the most explicit thing you want from him tonight, then ask if he's brave enough to deliver.","type":"dare"},{"id":"dirty-09","cat":"dirty","lvl":5,"for":"him","text":"Tell her exactly how you want to make her moan, step by step, while she listens with her eyes closed.","type":"dare","timer":60},{"id":"dirty-10","cat":"dirty","lvl":5,"for":"both","text":"Talk each other through a fantasy of tonight in whispers, adding one detail at a time, until one of you can't wait any longer.","type":"dare","timer":180},{"id":"dirty-11","cat":"dirty","lvl":5,"for":"her","text":"Tell him which sounds he makes that turn you on most, and what he does to make you hear him again.","type":"dare"},{"id":"dirty-12","cat":"dirty","lvl":5,"for":"him","text":"Tell her which of her sounds drives you wildest, and what you do to hear it again.","type":"dare"},{"id":"sequence-01","cat":"sequence","lvl":3,"for":"him","type":"dare","title":"Dinner Table Tease","text":"A 3-step sequence that builds as you go.","steps":["Sit across from her and hold her gaze for a full minute without speaking.","Move your chair next to hers and trail one finger slowly up her arm.","Whisper in her ear one thing you want to do to her later."]},{"id":"sequence-02","cat":"sequence","lvl":4,"for":"him","type":"dare","title":"Pull Her Closer","text":"A 3-step sequence that builds as you go.","steps":["Pull her toward you with a hand at the small of her back.","Kiss her slowly until she presses back against you.","Tell her what she does to you, and don't hold back."]},{"id":"sequence-03","cat":"sequence","lvl":4,"for":"him","type":"dare","title":"Make Her Melt","text":"A 4-step sequence that builds as you go.","steps":["Pull her toward you by the waist and kiss her like you've been wanting to all day.","Kiss her neck and collarbone while your hands slide over her hips and back.","Tell her in detail how sexy she is and exactly what you want to do to her.","Slide a hand slowly up her thigh, stop, and ask 'more?' Wait for her answer."]},{"id":"sequence-04","cat":"sequence","lvl":5,"for":"him","type":"dare","title":"Make Her Horny","text":"A 4-step sequence that builds as you go.","steps":["Whisper what you're about to do to her, then make her wait for it.","Kiss her slowly, one hand in her hair, gently tilting her head to reach her neck.","Run your hands over her body through her clothes. Find what makes her breath catch and repeat it.","Take off one layer, hers or yours, and keep kissing her as you do. Ask what she wants next."]},{"id":"sequence-05","cat":"sequence","lvl":5,"for":"him","type":"dare","title":"Worship Her","text":"A 4-step sequence that builds as you go.","steps":["Sit her on the bed, kneel in front of her and tell her what you've adored about her all week.","Kiss her ankles and calves slowly, working upward.","Tell her how beautiful she is as you kiss the inside of her thighs through her clothes.","Ask her to guide you: 'where next?' Then follow her answer."]},{"id":"sequence-06","cat":"sequence","lvl":3,"for":"her","type":"dare","title":"Neck Rub Prelude","text":"A 3-step sequence that builds as you go.","steps":["Sit behind him and give him a slow neck and shoulder rub.","Lean in and kiss behind his ear.","Whisper one thing you're planning for him tonight."]},{"id":"sequence-07","cat":"sequence","lvl":4,"for":"her","type":"dare","title":"Make Him Crave You","text":"A 4-step sequence that builds as you go.","steps":["Sit on his lap facing him and kiss him slowly, hands only in his hair.","Drag your nails lightly down his chest and arms and watch his breathing change.","Grind slowly against him until you feel him getting hard, then pull back and smile.","Whisper the dirtiest thing you want him to do to you tonight, then stand and walk away. He has to follow."]},{"id":"sequence-08","cat":"sequence","lvl":4,"for":"her","type":"dare","title":"Private Striptease","text":"A 4-step sequence that builds as you go.","steps":["Pick a song and sit him in a chair.","Dance for him: slow, close, eyes on him.","Take off one layer without hurrying and drop it in his lap.","Stop just out of reach and ask what he thinks you should do next."]},{"id":"sequence-09","cat":"sequence","lvl":5,"for":"her","type":"dare","title":"Make Him Hard","text":"A 4-step sequence that builds as you go.","steps":["Pull him toward you by his shirt and kiss him hard against the nearest wall.","Press your body into his and move slowly, feeling him respond. Whisper what that does to you.","Slide your hand slowly over his clothes and tell him exactly what you feel.","Stop. Step back. Say 'tell me what you want' and make him say it out loud."]},{"id":"sequence-10","cat":"sequence","lvl":5,"for":"her","type":"dare","title":"Worship Him","text":"A 4-step sequence that builds as you go.","steps":["Make him lie back, then kiss his lips, jaw and neck slowly.","Kiss down his chest and stomach, taking your time.","Tell him what you love about his body while your hands explore.","Ask him what he wants next and make him say it out loud."]},{"id":"sequence-11","cat":"sequence","lvl":4,"for":"both","type":"dare","title":"Heat Check","text":"A 3-step sequence that builds as you go.","steps":["Each say your heat level from 1 to 10.","Whoever is lower leads the next minute of kissing to raise it.","Check again. Repeat until you both say 8 or higher, or either of you says 'pause.'"]},{"id":"sequence-12","cat":"sequence","lvl":4,"for":"both","type":"dare","title":"The Slow Burn","text":"A 4-step sequence that builds as you go.","steps":["Stand face to face, inches apart, no touching. Hold eye contact for 30 seconds.","Take turns touching one spot on the other's body for one second, then pulling away.","Kiss only on the neck and ears for one minute each.","Whoever is more worked up says 'now.' The other decides what happens next."]},{"id":"sequence-13","cat":"sequence","lvl":4,"for":"both","type":"dare","title":"Kiss Map","text":"A 3-step sequence that builds as you go.","steps":["One of you lies back and names five places to be kissed. The other delivers each one slowly.","Swap places.","Now each choose five places for the other without telling them. Surprise kisses only."]},{"id":"sequence-14","cat":"sequence","lvl":5,"for":"both","type":"dare","title":"Take Control","text":"A 4-step sequence that builds as you go.","steps":["Rock, paper, scissors. The winner leads the next five minutes.","The leader says exactly where the other stands and how they kiss.","The leader chooses what comes off next, one layer at a time.","The follower may say 'faster', 'slower' or 'switch,' and the leader obeys."]},{"id":"sequence-15","cat":"sequence","lvl":5,"for":"both","type":"dare","title":"The Midnight Finale","text":"A 4-step sequence that builds as you go.","steps":["Lights off, candle on. Kiss slowly for one full minute.","Undress each other down to the layer each of you is comfortable with.","Hold each other and say three things you want tonight.","Decide together what happens next, and what doesn't."]},{"id":"turnon-17","cat":"turnon","lvl":4,"for":"both","text":"Take turns kissing each other's neck for 30 seconds each, hands behind your back. Whoever makes the other sigh first earns a wish.","type":"dare","timer":60},{"id":"turnon-18","cat":"turnon","lvl":5,"for":"both","text":"Spend five minutes kissing and touching over clothes, each telling the other 'more', 'slower' or 'right there' as you go.","type":"dare","timer":300}],"jackpot":[{"id":"jackpot-01","cat":"jackpot","lvl":1,"for":"both","text":"Write a three-line love letter to your partner right now and read it aloud, finishing with a kiss.","type":"dare"},{"id":"jackpot-02","cat":"jackpot","lvl":1,"for":"both","text":"Plan your next date night together: day, place and outfits. Seal it with a pinky promise.","type":"dare"},{"id":"jackpot-03","cat":"jackpot","lvl":2,"for":"both","text":"Your partner picks your song. Slow-dance to it and whisper three promises into their ear.","type":"dare"},{"id":"jackpot-04","cat":"jackpot","lvl":2,"for":"both","text":"Feed each other a treat, such as fruit or chocolate, with your eyes locked the whole time.","type":"dare"},{"id":"jackpot-05","cat":"jackpot","lvl":2,"for":"both","text":"Recreate your first kiss as exactly as you both remember it, then compare the differences.","type":"dare"},{"id":"jackpot-06","cat":"jackpot","lvl":3,"for":"both","text":"Three minutes each of unhurried shoulder, back and hand massage. Your partner sets the pressure.","type":"dare","timer":180},{"id":"jackpot-07","cat":"jackpot","lvl":3,"for":"both","text":"Plan a candlelit evening for this weekend and each write down one wish for it. Reveal them together.","type":"dare"},{"id":"jackpot-08","cat":"jackpot","lvl":3,"for":"both","text":"Private slow dance, hands anywhere above the waist, no talking until the song ends.","type":"dare","timer":120},{"id":"jackpot-09","cat":"jackpot","lvl":4,"for":"both","text":"Wear your partner's shirt or jacket for the rest of the round while they tell you exactly how it looks on you.","type":"dare"},{"id":"jackpot-10","cat":"jackpot","lvl":4,"for":"both","text":"Your partner narrates a one-minute romantic story about the two of you in a velvet-lit room. You react with your face only.","type":"dare","timer":60},{"id":"jackpot-11","cat":"jackpot","lvl":5,"for":"both","text":"The Midnight Wish: your partner grants you one wish within both your comfort zones for five minutes. Then swap.","type":"dare","timer":300},{"id":"jackpot-12","cat":"jackpot","lvl":5,"for":"both","text":"You choose the music, the mood and the pace. Lead for the next ten minutes while your partner says 'more' or 'slower'.","type":"dare","timer":600}],"quiz":[{"id":"quiz-01","q":"What is your partner's favorite meal?","lvl":1},{"id":"quiz-02","q":"What is your partner's favorite song to sing along to?","lvl":1},{"id":"quiz-03","q":"Which movie could your partner watch a hundred times?","lvl":1},{"id":"quiz-04","q":"What is your partner's biggest pet peeve?","lvl":1},{"id":"quiz-05","q":"What is your partner's dream holiday destination?","lvl":1},{"id":"quiz-06","q":"What was your partner wearing the first time you met?","lvl":1},{"id":"quiz-07","q":"What does your partner do first when they wake up?","lvl":1},{"id":"quiz-08","q":"What is your partner's favorite way to relax after a long day?","lvl":1},{"id":"quiz-09","q":"Which season is your partner's favorite?","lvl":1},{"id":"quiz-10","q":"What is your partner's go-to comfort food?","lvl":1},{"id":"quiz-11","q":"What is the one thing your partner can't live without?","lvl":1},{"id":"quiz-12","q":"What would your partner choose as their superpower?","lvl":1},{"id":"quiz-13","q":"What is your partner's favorite thing about your relationship?","lvl":1},{"id":"quiz-14","q":"Which of your partner's habits do you secretly find adorable?","lvl":1},{"id":"quiz-15","q":"What is your partner's best feature, in their own opinion?","lvl":2},{"id":"quiz-16","q":"What is your partner's most embarrassing memory?","lvl":2},{"id":"quiz-17","q":"Which compliment makes your partner light up the most?","lvl":2},{"id":"quiz-18","q":"What is your partner's favorite spot to be kissed?","lvl":2},{"id":"quiz-19","q":"What would your partner pick for a perfect Sunday?","lvl":2},{"id":"quiz-20","q":"What is your partner's favorite color to see you wear?","lvl":2},{"id":"quiz-21","q":"Which fragrance do you love on your partner?","lvl":2},{"id":"quiz-22","q":"What is your partner's love language: words, touch, gifts, time or acts?","lvl":2},{"id":"quiz-23","q":"What does your partner always order at a restaurant?","lvl":2},{"id":"quiz-24","q":"What would your partner say is your sexiest quality?","lvl":2},{"id":"quiz-25","q":"What song reminds your partner of you?","lvl":3},{"id":"quiz-26","q":"What is your partner's secret talent?","lvl":3},{"id":"quiz-27","q":"Which of the two of you falls asleep first?","lvl":3},{"id":"quiz-28","q":"What is the first thing your partner noticed about you?","lvl":3},{"id":"quiz-29","q":"What is your partner's idea of a perfect date night?","lvl":3},{"id":"quiz-30","q":"What is your partner's favorite thing to be called by you?","lvl":3}]};</script>
+<script>
+/* Lucky Dice — Midnight Edition · script.js
+ * Vanilla JS, fully offline. All data stays in this browser (localStorage).
+ * Sections: helpers · RNG · storage · data/deck · audio · haptics · particles · dice ·
+ *           timer · modal/toast · game state · rendering · actions · init
+ */
+(function () {
+'use strict';
+
+/* =====================================================================
+   Helpers
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+const other = (k) => (k === 'him' ? 'her' : 'him');
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const reduceMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* =====================================================================
+   RNG — unbiased, crypto-backed (rejection sampling, no modulo bias)
+   ===================================================================== */
+const RNG = {
+  u32() {
+    const c = (typeof crypto !== 'undefined' && crypto.getRandomValues) ? crypto : null;
+    if (c) { const a = new Uint32Array(1); c.getRandomValues(a); return a[0]; }
+    return Math.floor(Math.random() * 4294967296) >>> 0;
+  },
+  float() { return this.u32() / 4294967296; },
+  int(n) { // uniform integer in [0, n)
+    if (n <= 1) return 0;
+    const limit = Math.floor(4294967296 / n) * n;
+    let x;
+    do { x = this.u32(); } while (x >= limit);
+    return x % n;
+  },
+  die() { return this.int(6) + 1; },
+  pick(a) { return a[this.int(a.length)]; },
+  shuffle(a) { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = this.int(i + 1); const t = r[i]; r[i] = r[j]; r[j] = t; } return r; },
+  weighted(items, wf) {
+    let total = 0; const ws = items.map((x) => { const w = Math.max(0, wf(x)); total += w; return w; });
+    if (total <= 0) return this.pick(items);
+    let r = this.float() * total;
+    for (let i = 0; i < items.length; i++) { r -= ws[i]; if (r < 0) return items[i]; }
+    return items[items.length - 1];
+  }
+};
+const uid = () => Date.now().toString(36) + RNG.int(1679616).toString(36);
+
+/* =====================================================================
+   Storage (localStorage with in-memory fallback)
+   ===================================================================== */
+const KEY = { prefs: 'ld_midnight_prefs_v1', state: 'ld_midnight_state_v1', custom: 'ld_midnight_custom_v1' };
+const mem = {};
+const Store = {
+  get(k, d) { try { const v = localStorage.getItem(k); if (v != null) return JSON.parse(v); } catch (e) { /* ignore */ } return (k in mem) ? mem[k] : d; },
+  set(k, v) { mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage full or blocked */ } },
+  del(k) { delete mem[k]; try { localStorage.removeItem(k); } catch (e) { /* ignore */ } },
+  wipe() { Object.keys(mem).forEach((k) => delete mem[k]); try { Object.keys(localStorage).filter((k) => k.indexOf('ld_midnight') === 0).forEach((k) => localStorage.removeItem(k)); } catch (e) { /* ignore */ } }
+};
+
+const DEFAULT_PREFS = {
+  onboarded: false, sfx: true, music: false, volume: 0.6, vibration: true, effects: true,
+  timer: 0, maxLevel: 2, adult: false, mode: 'classic', names: { him: '', her: '' }, blocked: [],
+  persistCustom: true, redactHistory: true, customInRandom: true
+};
+let P = Object.assign({}, DEFAULT_PREFS, Store.get(KEY.prefs, {}));
+function sanitizePrefs() {
+  P.names = Object.assign({ him: '', her: '' }, P.names || {});
+  P.maxLevel = clamp(parseInt(P.maxLevel, 10) || 2, 1, 5);
+  if (!P.adult && P.maxLevel > 4) P.maxLevel = 4;
+  if (![0, 10, 30, 60].includes(P.timer)) P.timer = 0;
+  P.volume = clamp(Number(P.volume) || 0, 0, 1);
+  if (!Array.isArray(P.blocked)) P.blocked = [];
+}
+sanitizePrefs();
+const savePrefs = () => Store.set(KEY.prefs, P);
+
+/* =====================================================================
+   Static game definitions
+   ===================================================================== */
+const MODES = {
+  classic: { name: 'Classic Dice', icon: '🎲', desc: 'Win the roll, choose the challenge.' },
+  tod: { name: 'Truth or Dare', icon: '🗝️', desc: 'The winner picks truth or dare.' },
+  roulette: { name: 'Romantic Roulette', icon: '🎡', desc: 'Spin the wheel for a category.' },
+  mystery: { name: 'Mystery Cards', icon: '🃏', desc: 'Pick one of three hidden cards.' },
+  midnight: { name: 'Midnight Challenge', icon: '🌙', desc: 'Escalating 18+ rounds.', adult: true },
+  quiz: { name: 'Couple Quiz', icon: '💘', desc: 'How well do you know them?' },
+  custom: { name: 'Custom Challenge', icon: '✍️', desc: 'Only your own private cards.' },
+  endless: { name: 'Endless Mode', icon: '♾️', desc: 'Non-stop, cards drawn for you.' }
+};
+const POWERS = {
+  wild: { icon: '🌈', name: 'Wild Card', desc: 'Choose any category, then pick one of three cards.' },
+  reverse: { icon: '🔄', name: 'Reverse Card', desc: 'Turns are exchanged: you perform the challenge you pick.' },
+  double: { icon: '🎯', name: 'Double Dice', desc: 'Next round you predict two numbers instead of one.' },
+  mystery: { icon: '🎭', name: 'Mystery Card', desc: 'A surprise challenge is revealed.' },
+  partner: { icon: '🤝', name: "Partner's Choice", desc: 'Your partner chooses the challenge, and you perform it.' },
+  jackpot: { icon: '💎', name: 'Jackpot', desc: 'A special romantic challenge worth double points.' },
+  freeze: { icon: '❄️', name: 'Freeze', desc: 'The game pauses. Breathe, sip some water, reconnect.' },
+  skip: { icon: '⏭️', name: 'Skip', desc: 'Skip this round without any penalty.' },
+  custom: { icon: '✍️', name: 'Custom Card', desc: 'Write a private challenge of your own.' }
+};
+const TIMER_OPTS = [0, 10, 30, 60];
+const CARD_TIMER_OPTS = [0, 10, 20, 30, 45, 60, 90, 120, 180, 300, 600];
+const PIPS = { 1: [[2, 2]], 2: [[1, 3], [3, 1]], 3: [[1, 3], [2, 2], [3, 1]], 4: [[1, 1], [1, 3], [3, 1], [3, 3]], 5: [[1, 1], [1, 3], [2, 2], [3, 1], [3, 3]], 6: [[1, 1], [2, 1], [3, 1], [1, 3], [2, 3], [3, 3]] };
+
+/* =====================================================================
+   Challenge data
+   ===================================================================== */
+let DATA = null, CATS = {}, LEVELS = [];
+async function loadData() {
+  let d = null;
+  if (!window.LD_STANDALONE && /^https?:$/.test(location.protocol)) {
+    try { const r = await fetch('challenges.json', { cache: 'no-cache' }); if (r.ok) d = await r.json(); } catch (e) { /* offline or blocked: fall through */ }
+  }
+  if (!d && window.LD_DATA) d = window.LD_DATA;
+  if (!d && !window.LD_STANDALONE) { try { const r = await fetch('challenges.json'); if (r.ok) d = await r.json(); } catch (e) { /* ignore */ } }
+  if (!d || !Array.isArray(d.cards)) throw new Error('Challenge data missing');
+  DATA = d; LEVELS = d.levels; CATS = {};
+  d.categories.forEach((c) => { CATS[c.id] = c; });
+}
+const levelName = (n) => (LEVELS[n - 1] || {}).name || 'Level ' + n;
+
+/* ---------- Custom Midnight Deck (private, never transmitted) ---------- */
+const Custom = {
+  cards: [],
+  sanitize(c) {
+    return {
+      id: String(c.id || uid()), title: String(c.title || '').slice(0, 40), text: String(c.text || '').slice(0, 600),
+      for: ['him', 'her', 'both'].includes(c.for) ? c.for : 'both', lvl: clamp(parseInt(c.lvl, 10) || 1, 1, 5),
+      timer: clamp(parseInt(c.timer, 10) || 0, 0, 3600), weight: clamp(parseInt(c.weight, 10) || 3, 1, 10), active: c.active !== false, steps: !!c.steps
+    };
+  },
+  load() { const a = Store.get(KEY.custom, []); this.cards = Array.isArray(a) ? a.map((c) => this.sanitize(c)).filter((c) => c.text) : []; },
+  save() { if (P.persistCustom) Store.set(KEY.custom, this.cards); else Store.del(KEY.custom); },
+  toCard(c) {
+    const card = { id: 'c:' + c.id, cat: 'custom', lvl: c.lvl, for: c.for, text: c.text, title: c.title, timer: c.timer || 0, type: 'dare', custom: true };
+    const lines = c.steps ? c.text.split(/\n+/).map((x) => x.trim()).filter(Boolean) : [];
+    if (lines.length > 1) { card.steps = lines; card.text = lines.length + '-step sequence'; }
+    return card;
+  },
+  upsert(c) { const i = this.cards.findIndex((x) => x.id === c.id); if (i >= 0) this.cards[i] = c; else this.cards.push(c); this.save(); },
+  remove(id) { this.cards = this.cards.filter((c) => c.id !== id); this.save(); },
+  shuffle() { this.cards = RNG.shuffle(this.cards); this.save(); if (S) S.used = S.used.filter((id) => id.indexOf('c:') !== 0); }
+};
+
+/* ---------- Deck engine ---------- */
+function allowedCat(cat, o) {
+  if (!cat || P.blocked.includes(cat.id)) return false;
+  if (cat.adult && !P.adult) return false;
+  if (o.adultOnly && !cat.adult) return false;
+  return true;
+}
+function forOk(f, o) { return (o.deck && o.deck !== 'auto') ? f === o.deck : (f === 'both' || f === o.performer); }
+function poolFor(o) {
+  const out = [], maxL = P.maxLevel, minL = o.minLevel || 1;
+  if (o.jackpot) {
+    DATA.jackpot.forEach((c) => { if (c.lvl <= maxL) out.push({ c, w: 1 }); });
+    return out;
+  }
+  if (!o.customOnly && o.cat !== 'custom') {
+    DATA.cards.forEach((c) => {
+      if (c.lvl > maxL || (c.lvl < minL && !(o.cat === 'aftercare'))) return;
+      if (o.cat && c.cat !== o.cat) return;
+      if (!allowedCat(CATS[c.cat], o)) return;
+      if (o.type && c.type !== o.type) return;
+      if (!forOk(c.for, o)) return;
+      out.push({ c, w: 1 });
+    });
+  }
+  if (o.customOnly || o.cat === 'custom' || (!o.cat && P.customInRandom && !o.noCustom)) {
+    Custom.cards.forEach((c) => {
+      if (!c.active || c.lvl > maxL || c.lvl < minL) return;
+      if (o.type && o.type !== 'dare') return;
+      if (!forOk(c.for, o)) return;
+      out.push({ c: Custom.toCard(c), w: c.weight });
+    });
+  }
+  return out;
+}
+function pickPool(o) {
+  let p = poolFor(o);
+  if (!p.length && (o.minLevel || 1) > 1) p = poolFor(Object.assign({}, o, { minLevel: 1 }));
+  return p;
+}
+/** Draw one card: weighted, never repeats within a session until a pool is exhausted. */
+function draw(o) {
+  const p = pickPool(o); if (!p.length) return null;
+  const used = new Set(S.used);
+  let fresh = p.filter((x) => !used.has(x.c.id)), reshuffled = false;
+  if (!fresh.length) { const ids = new Set(p.map((x) => x.c.id)); S.used = S.used.filter((id) => !ids.has(id)); fresh = p; reshuffled = true; }
+  const pick = RNG.weighted(fresh, (x) => x.w);
+  S.used.push(pick.c.id);
+  if (reshuffled) toast('Every card in this deck has been played. Reshuffled!');
+  return pick.c;
+}
+/** Up to n distinct cards (not marked used until chosen). */
+function drawMany(o, n) {
+  const p = pickPool(o); if (!p.length) return [];
+  const used = new Set(S.used);
+  let fresh = p.filter((x) => !used.has(x.c.id)); if (fresh.length < n) fresh = p;
+  const out = [];
+  while (out.length < n && fresh.length) { const x = RNG.weighted(fresh, (y) => y.w); out.push(x.c); fresh = fresh.filter((y) => y !== x); }
+  return out;
+}
+function drawQuiz() {
+  const used = new Set(S.used);
+  let pool = DATA.quiz.filter((q) => q.lvl <= Math.max(2, P.maxLevel));
+  let fresh = pool.filter((q) => !used.has(q.id));
+  if (!fresh.length) { const ids = new Set(pool.map((q) => q.id)); S.used = S.used.filter((id) => !ids.has(id)); fresh = pool; }
+  const q = RNG.pick(fresh); S.used.push(q.id);
+  return { id: q.id, cat: 'quiz', lvl: q.lvl, for: S.turn.winner, text: q.q, type: 'quiz', quiz: true };
+}
+
+/* =====================================================================
+   Haptics
+   ===================================================================== */
+const Hap = { v(p) { if (P.vibration && navigator.vibrate) { try { navigator.vibrate(p); } catch (e) { /* ignore */ } } } };
+
+/* =====================================================================
+   Audio — all sounds synthesised with WebAudio (no files, fully offline)
+   ===================================================================== */
+const Sfx = {
+  ctx: null, out: null, mus: null, timer: null,
+  ensure() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+      try { this.ctx = new AC(); } catch (e) { return false; }
+      this.out = this.ctx.createGain(); this.out.gain.value = P.volume; this.out.connect(this.ctx.destination);
+      this.mus = this.ctx.createGain(); this.mus.gain.value = 0; this.mus.connect(this.out);
+    }
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    return true;
+  },
+  vol() { if (this.out) this.out.gain.setTargetAtTime(P.volume, this.ctx.currentTime, 0.05); },
+  tone(f, d, o) {
+    o = o || {}; if (!P.sfx || !this.ensure()) return;
+    const c = this.ctx, t = c.currentTime + (o.at || 0), osc = c.createOscillator(), g = c.createGain();
+    osc.type = o.type || 'sine'; osc.frequency.setValueAtTime(f, t); if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + d);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(o.v || 0.18, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    osc.connect(g); g.connect(this.out); osc.start(t); osc.stop(t + d + 0.05);
+  },
+  click(at, v, f) {
+    if (!P.sfx || !this.ensure()) return;
+    const c = this.ctx, t = c.currentTime + at, len = Math.floor(c.sampleRate * 0.03), b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+    const s = c.createBufferSource(); s.buffer = b; const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f || 1800; bp.Q.value = 1.2;
+    const g = c.createGain(); g.gain.value = v || 0.5; s.connect(bp); bp.connect(g); g.connect(this.out); s.start(t);
+  },
+  play(n) {
+    switch (n) {
+      case 'tap': this.tone(660, 0.07, { type: 'triangle', v: 0.09 }); break;
+      case 'lock': this.tone(440, 0.09, { type: 'triangle', v: 0.14 }); this.tone(660, 0.14, { type: 'triangle', v: 0.14, at: 0.08 }); break;
+      case 'roll': for (let i = 0; i < 16; i++) this.click(1.7 * Math.pow(i / 16, 1.5), 0.35 + Math.random() * 0.4, 1200 + Math.random() * 1800); this.tone(90, 0.25, { type: 'sine', v: 0.3, at: 1.7, to: 50 }); break;
+      case 'win': [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.5, { type: 'triangle', v: 0.14, at: i * 0.11 })); break;
+      case 'miss': this.tone(300, 0.35, { type: 'sine', v: 0.14, to: 180 }); break;
+      case 'done': [659, 880, 1175].forEach((f, i) => this.tone(f, 0.4, { type: 'sine', v: 0.14, at: i * 0.09 })); break;
+      case 'skip': this.tone(520, 0.12, { type: 'triangle', v: 0.1, to: 330 }); break;
+      case 'flip': this.tone(220, 0.25, { type: 'sine', v: 0.1, to: 440 }); break;
+      case 'power': [392, 523, 659, 784, 988].forEach((f, i) => this.tone(f, 0.35, { type: 'sine', v: 0.1, at: i * 0.07 })); break;
+      case 'tick': this.tone(1000, 0.05, { type: 'square', v: 0.05 }); break;
+      case 'end': this.tone(196, 1.2, { type: 'sine', v: 0.25 }); this.tone(294, 1.0, { type: 'sine', v: 0.15 }); break;
+      default: break;
+    }
+  },
+  chords: [[110, 164.81, 220, 261.63, 329.63], [87.31, 130.81, 220, 261.63, 349.23], [130.81, 196, 261.63, 329.63, 392], [82.41, 123.47, 207.65, 246.94, 293.66]],
+  bells: [880, 987.77, 1174.66, 1318.51, 1567.98],
+  chordIdx: 0,
+  step() {
+    if (!this.ctx || !P.music) return;
+    const c = this.ctx, t = c.currentTime + 0.05, ch = this.chords[this.chordIdx++ % this.chords.length];
+    ch.forEach((f, i) => {
+      ['sine', 'triangle'].forEach((type, k) => {
+        const o = c.createOscillator(), g = c.createGain(), lp = c.createBiquadFilter();
+        o.type = type; o.frequency.value = f * (k ? 1.003 : 1); lp.type = 'lowpass'; lp.frequency.value = 900;
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime((i === 0 ? 0.11 : 0.05) / (k + 1), t + 2.2); g.gain.linearRampToValueAtTime(0.0001, t + 6.4);
+        o.connect(lp); lp.connect(g); g.connect(this.mus); o.start(t); o.stop(t + 6.6);
+      });
+    });
+    for (let n = 0; n < 2; n++) {
+      const o = c.createOscillator(), g = c.createGain(), bt = t + 1.2 + n * 2.4 + RNG.float(); o.type = 'sine'; o.frequency.value = RNG.pick(this.bells);
+      g.gain.setValueAtTime(0.0001, bt); g.gain.exponentialRampToValueAtTime(0.035, bt + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, bt + 3);
+      o.connect(g); g.connect(this.mus); o.start(bt); o.stop(bt + 3.1);
+    }
+  },
+  startMusic() {
+    if (!P.music || !this.ensure() || this.timer) return;
+    this.mus.gain.cancelScheduledValues(this.ctx.currentTime); this.mus.gain.setTargetAtTime(1, this.ctx.currentTime, 1.2);
+    this.step(); this.timer = setInterval(() => this.step(), 6000);
+  },
+  stopMusic() {
+    if (this.timer) { clearInterval(this.timer); this.timer = null; }
+    if (this.ctx && this.mus) this.mus.gain.setTargetAtTime(0, this.ctx.currentTime, 0.4);
+  }
+};
+
+/* =====================================================================
+   Particles — floating hearts, dust and celebratory bursts
+   ===================================================================== */
+const FX = {
+  c: null, g: null, w: 0, h: 0, dpr: 1, hearts: [], dust: [], bursts: [], raf: 0, running: false,
+  init() {
+    this.c = $('#fx'); this.g = this.c.getContext('2d'); this.resize();
+    window.addEventListener('resize', () => this.resize());
+    document.addEventListener('visibilitychange', () => { if (document.hidden) this.halt(); else this.toggle(); });
+    for (let i = 0; i < 14; i++) this.hearts.push(this.mkHeart(true));
+    for (let i = 0; i < 38; i++) this.dust.push(this.mkDust(true));
+    this.toggle();
+  },
+  resize() { this.dpr = Math.min(window.devicePixelRatio || 1, 2); this.w = innerWidth; this.h = innerHeight; this.c.width = this.w * this.dpr; this.c.height = this.h * this.dpr; this.g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); },
+  mkHeart(init) { return { x: Math.random() * this.w, y: init ? Math.random() * this.h : this.h + 30, s: 7 + Math.random() * 13, vy: 0.25 + Math.random() * 0.5, ph: Math.random() * 6.28, a: 0.06 + Math.random() * 0.16, hue: Math.random() < 0.7 ? 345 : 275 }; },
+  mkDust(init) { return { x: Math.random() * this.w, y: init ? Math.random() * this.h : this.h + 5, r: 0.5 + Math.random() * 1.4, vy: 0.08 + Math.random() * 0.25, ph: Math.random() * 6.28, a: 0.15 + Math.random() * 0.4 }; },
+  heart(g, x, y, s, rot) {
+    g.save(); g.translate(x, y); if (rot) g.rotate(rot); g.scale(s / 16, s / 16); g.beginPath();
+    g.moveTo(0, 5); g.bezierCurveTo(-14, -5, -7, -15, 0, -7); g.bezierCurveTo(7, -15, 14, -5, 0, 5); g.closePath(); g.restore();
+  },
+  burst(x, y, n) {
+    if (!P.effects || reduceMotion()) return;
+    for (let i = 0; i < (n || 30); i++) {
+      const a = Math.random() * 6.28, sp = 2 + Math.random() * 5;
+      this.bursts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 3, s: 6 + Math.random() * 10, life: 1, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3, hue: [345, 320, 275, 42][i % 4] });
+    }
+    this.kick();
+  },
+  toggle() { document.body.classList.toggle('no-fx', !P.effects || reduceMotion()); if (P.effects && !reduceMotion() && !document.hidden) this.kick(); else this.halt(); },
+  kick() { if (!this.running && !document.hidden) { this.running = true; this.raf = requestAnimationFrame((t) => this.frame(t)); } },
+  halt() { this.running = false; cancelAnimationFrame(this.raf); if (this.g) this.g.clearRect(0, 0, this.w, this.h); },
+  frame(t) {
+    if (!this.running) return;
+    const g = this.g; g.clearRect(0, 0, this.w, this.h);
+    if (P.effects && !reduceMotion()) {
+      this.hearts.forEach((p, i) => {
+        p.y -= p.vy; p.x += Math.sin(t / 1800 + p.ph) * 0.35;
+        if (p.y < -30) this.hearts[i] = this.mkHeart(false);
+        g.fillStyle = `hsla(${p.hue},85%,60%,${p.a})`; this.heart(g, p.x, p.y, p.s, Math.sin(t / 2200 + p.ph) * 0.3); g.fill();
+      });
+      this.dust.forEach((p, i) => {
+        p.y -= p.vy; p.x += Math.sin(t / 2500 + p.ph) * 0.15; if (p.y < -5) this.dust[i] = this.mkDust(false);
+        g.fillStyle = `rgba(255,214,170,${p.a * (0.6 + 0.4 * Math.sin(t / 700 + p.ph))})`; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 6.28); g.fill();
+      });
+    }
+    this.bursts = this.bursts.filter((b) => b.life > 0);
+    this.bursts.forEach((b) => {
+      b.x += b.vx; b.y += b.vy; b.vy += 0.16; b.vx *= 0.99; b.life -= 0.016; b.rot += b.vr;
+      g.fillStyle = `hsla(${b.hue},90%,62%,${Math.max(0, b.life)})`; this.heart(g, b.x, b.y, b.s, b.rot); g.fill();
+    });
+    if (!P.effects && !this.bursts.length) { this.halt(); return; }
+    this.raf = requestAnimationFrame((tt) => this.frame(tt));
+  }
+};
+
+/* =====================================================================
+   3D dice
+   ===================================================================== */
+const FACE_ANGLES = { 1: [0, 0], 2: [0, -90], 3: [-90, 0], 4: [90, 0], 5: [0, 90], 6: [0, 180] };
+const diceFaces = () => [1, 2, 3, 4, 5, 6].map((n) => `<div class="face f${n}">${PIPS[n].map((p) => `<i class="pip" style="grid-area:${p[0]}/${p[1]}"></i>`).join('')}</div>`).join('');
+const Dice = {
+  el: null, ax: 0, ay: 0,
+  mount(el, v) { this.el = el; const a = FACE_ANGLES[v || 6]; this.ax = a[0]; this.ay = a[1]; this.apply(false); },
+  apply(anim, ms) { if (!this.el) return; this.el.style.transition = anim ? `transform ${ms}ms cubic-bezier(.16,.7,.18,1)` : 'none'; this.el.style.transform = `rotateX(${this.ax}deg) rotateY(${this.ay}deg)`; },
+  roll(v, ms) {
+    return new Promise((res) => {
+      if (!this.el) { res(); return; }
+      const a = FACE_ANGLES[v], sx = 2 + RNG.int(2), sy = 2 + RNG.int(3);
+      this.ax = a[0] + 360 * (Math.ceil((this.ax - a[0]) / 360) + sx);
+      this.ay = a[1] + 360 * (Math.ceil((this.ay - a[1]) / 360) + sy);
+      void this.el.offsetWidth; this.apply(true, ms);
+      setTimeout(res, ms + 60);
+    });
+  }
+};
+
+/* =====================================================================
+   Countdown timer
+   ===================================================================== */
+const CIRC = 2 * Math.PI * 44;
+const Timer = {
+  total: 0, left: 0, running: false, held: false, last: 0, raf: 0, sec: -1, done: false,
+  init(sec) { this.stop(); this.total = sec; this.left = sec; this.done = false; this.sec = -1; this.paint(); },
+  start() { if (this.running || !this.total) return; if (this.done) { this.left = this.total; this.done = false; } this.running = true; this.last = performance.now(); if (!this.held) this.loop(); this.paint(); },
+  pause() { this.running = false; cancelAnimationFrame(this.raf); this.paint(); },
+  toggle() { if (this.running) this.pause(); else this.start(); },
+  hold() { this.held = true; cancelAnimationFrame(this.raf); },
+  release() { this.held = false; if (this.running) { this.last = performance.now(); this.loop(); } },
+  stop() { this.running = false; this.done = false; cancelAnimationFrame(this.raf); },
+  loop() { this.raf = requestAnimationFrame(() => this.tick()); },
+  tick() {
+    if (!this.running || this.held) return;
+    const n = performance.now(); this.left = Math.max(0, this.left - (n - this.last) / 1000); this.last = n;
+    const s = Math.ceil(this.left);
+    if (s !== this.sec) { this.sec = s; if (s > 0 && s <= 5) { Sfx.play('tick'); Hap.v(12); } }
+    this.paint();
+    if (this.left <= 0) { this.running = false; this.done = true; Sfx.play('end'); Hap.v([200, 80, 200, 80, 300]); toast("Time's up"); this.paint(); return; }
+    this.loop();
+  },
+  fmt(s) { s = Math.ceil(s); return s >= 100 ? Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') : String(s); },
+  paint() {
+    const bar = $('#timer-bar'), read = $('#timer-read'), box = $('#timer'), btn = $('#timer-btn');
+    if (!bar || !this.total) return;
+    bar.style.strokeDashoffset = String(CIRC * (1 - this.left / this.total));
+    read.textContent = this.done ? '✓' : this.fmt(this.left);
+    box.classList.toggle('low', this.running && this.left <= 5 && this.left > 0); box.classList.toggle('done', this.done);
+    if (btn) btn.textContent = this.running ? 'Pause timer' : (this.done ? 'Restart timer' : (this.left < this.total ? 'Resume timer' : 'Start timer'));
+  }
+};
+
+/* =====================================================================
+   Toast + modal layers
+   ===================================================================== */
+function toast(msg) {
+  const root = $('#toast-root'), el = document.createElement('div');
+  el.className = 'toast'; el.textContent = msg; root.appendChild(el);
+  while (root.children.length > 3) root.removeChild(root.firstChild);
+  setTimeout(() => el.remove(), 3000);
+}
+const Modal = {
+  layers: [],
+  open(o) {
+    const root = $('#modal-root'), wrap = document.createElement('div');
+    wrap.className = 'backdrop' + (o.center ? ' center' : '');
+    wrap.innerHTML = `<div class="sheet ${o.cls || ''}" role="dialog" aria-modal="true" aria-label="${esc(o.title || 'Dialog')}">
+      ${o.head === false ? '' : `<div class="sheet-h"><h2>${esc(o.title || '')}</h2>${o.blocking ? '' : '<button class="icon-btn sm" data-act="close-modal" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>'}</div>`}
+      <div class="sheet-b"></div><div class="sheet-f"></div></div>`;
+    root.appendChild(wrap);
+    const layer = {
+      el: wrap, blocking: !!o.blocking, onClose: o.onClose, refresh: null,
+      set(html) { $('.sheet-b', wrap).innerHTML = html; },
+      foot(html) { $('.sheet-f', wrap).innerHTML = html; $('.sheet-f', wrap).style.display = html ? '' : 'none'; },
+      close(val) { Modal.close(layer, val); }
+    };
+    layer.set(o.body || ''); layer.foot(o.foot || '');
+    if (!o.blocking) wrap.addEventListener('pointerdown', (e) => { if (e.target === wrap) layer.close(); });
+    this.layers.push(layer);
+    const f = $('button.btn-primary, button.btn', wrap) || $('button', wrap); if (f && o.focus !== false) setTimeout(() => f.focus({ preventScroll: true }), 60);
+    return layer;
+  },
+  close(layer, val) {
+    layer = layer || this.layers[this.layers.length - 1]; if (!layer) return;
+    const i = this.layers.indexOf(layer); if (i < 0) return;
+    this.layers.splice(i, 1); layer.el.remove(); if (layer.onClose) layer.onClose(val);
+  },
+  top() { return this.layers[this.layers.length - 1] || null; },
+  closeAll() { while (this.layers.length) this.close(); }
+};
+function confirmBox(title, msg, okLabel, danger) {
+  return new Promise((res) => {
+    let settled = false; const done = (v) => { if (!settled) { settled = true; res(v); } };
+    const l = Modal.open({ title, center: true, head: false, blocking: false, onClose: () => done(false),
+      body: `<div class="big-ic">${danger ? '⚠️' : '💭'}</div><h2>${esc(title)}</h2><p>${esc(msg)}</p>`,
+      foot: `<button class="btn ${danger ? 'btn-danger' : 'btn-primary'}" data-confirm="1">${esc(okLabel || 'Confirm')}</button><button class="btn btn-glass" data-confirm="0">Cancel</button>` });
+    l.el.addEventListener('click', (e) => { const b = e.target.closest('[data-confirm]'); if (b) { done(b.dataset.confirm === '1'); l.close(); } });
+  });
+}
+
+/* =====================================================================
+   Game state
+   ===================================================================== */
+let S = null;                       // current game state (persisted)
+const ui = { rolling: false, sel: [], cv: 'main', cvData: null, key: '', spin: false, wheel: null, mystery: null, prevPts: { him: 0, her: 0 }, screen: 'home' };
+const pts = (p) => p.wins + p.done + p.bonus;
+
+function newState() {
+  const mk = (n) => ({ name: n, wins: 0, done: 0, skipped: 0, bonus: 0 });
+  return {
+    v: 1, mode: P.mode, round: 1, phase: 'predict', first: 'him',
+    players: { him: mk(P.names.him), her: mk(P.names.her) },
+    preds: { him: [], her: [] }, locked: { him: false, her: false }, doubleFor: null, doubleNext: null,
+    roll: { value: null, winner: null, rolls: 0, scored: false, power: null }, turn: null,
+    history: [], used: [], noMatch: 0, totalRolls: 0, powersUsed: 0, activeMs: 0, startedAt: Date.now(), paused: false, stopped: false
+  };
+}
+function validState(s) { return !!(s && s.v === 1 && s.players && s.players.him && s.players.her && MODES[s.mode] && ['predict', 'rolled', 'choose', 'challenge'].includes(s.phase) && s.roll && s.preds); }
+let saveT = 0;
+function save() { if (!S) return; clearTimeout(saveT); saveT = setTimeout(() => Store.set(KEY.state, S), 60); }
+function saveNow() { clearTimeout(saveT); if (S) Store.set(KEY.state, S); }
+window.addEventListener('pagehide', saveNow);
+
+const nm = (k) => esc(S.players[k].name);
+const rawNm = (k) => S.players[k].name;
+const needFor = (p) => (S.doubleFor === p ? 2 : 1);
+const pickerNow = () => { const a = S.first, b = other(S.first); return !S.locked[a] ? a : (!S.locked[b] ? b : null); };
+const forLabel = (f) => (f === 'both' ? 'Both of you' : rawNm(f));
+
+/* ---------- screens ---------- */
+function showScreen(id) {
+  const next = $('#screen-' + id); if (!next) return;
+  $$('.screen').forEach((s) => { if (s !== next && s.classList.contains('active')) { s.classList.remove('active'); s.classList.add('leaving'); setTimeout(() => s.classList.remove('leaving'), 300); } });
+  next.classList.remove('leaving'); next.classList.add('active'); ui.screen = id;
+  if (id === 'home') updateHome();
+}
+function updateHome() { const s = Store.get(KEY.state, null); $('#btn-continue').hidden = !validState(s); }
+
+/* ---------- wake lock ---------- */
+let wake = null;
+async function wakeLock(on) {
+  try { if (on && 'wakeLock' in navigator) { wake = await navigator.wakeLock.request('screen'); } else if (wake) { await wake.release(); wake = null; } } catch (e) { /* not available */ }
+}
+
+/* =====================================================================
+   Round flow
+   ===================================================================== */
+function startGame() {
+  S = newState(); S.first = 'him'; ui.sel = []; ui.cv = 'main'; ui.key = '';
+  saveNow(); enterGame();
+}
+function enterGame() {
+  S.paused = false; S.stopped = false; ui.rolling = false; ui.spin = false; ui.key = '';
+  showScreen('game'); wakeLock(true); render();
+  if (P.music) Sfx.startMusic();
+}
+function resumeGame() {
+  const s = Store.get(KEY.state, null); if (!validState(s)) { toast('No saved game found.'); updateHome(); return; }
+  S = s; if (!S.used) S.used = []; if (!S.history) S.history = []; ui.sel = []; ui.cv = 'main';
+  if (S.phase === 'choose' && S.turn && !S.turn.card && S.mode === 'quiz') S.phase = 'rolled';
+  enterGame();
+}
+function resetPicks() {
+  S.preds = { him: [], her: [] }; S.locked = { him: false, her: false }; ui.sel = [];
+}
+function nextRound() {
+  Timer.stop();
+  const carry = S.mode === 'endless' && !S.doubleNext && !S.doubleFor && S.locked.him && S.locked.her;
+  S.round++; S.first = S.round % 2 ? 'him' : 'her'; S.doubleFor = S.doubleNext; S.doubleNext = null;
+  if (!carry) resetPicks();
+  S.phase = 'predict'; S.roll = { value: S.roll.value, winner: null, rolls: 0, scored: false, power: null }; S.turn = null;
+  ui.cv = 'main'; ui.cvData = null; ui.wheel = null; ui.mystery = null; ui.spin = false; ui.key = '';
+  saveNow(); render();
+}
+function logHistory(status, extra) {
+  const t = S.turn || {}, c = t.card || null;
+  const priv = c && c.custom && P.redactHistory;
+  S.history.push(Object.assign({
+    n: S.round, winner: S.roll.winner, value: S.roll.value, status, ts: Date.now(),
+    cat: c ? c.cat : null, lvl: c ? c.lvl : null, performer: c ? c.for : (t.performer || null),
+    text: c ? (priv ? '🔒 Private card' : (c.title ? c.title + ' — ' : '') + c.text) : '', power: t.power && t.power.state === 'used' ? t.power.id : null
+  }, extra || {}));
+}
+const performersOf = (c, t) => { const f = c ? c.for : t.performer; return f === 'both' ? ['him', 'her'] : [f]; };
+
+function resolveSkip() {
+  if (!S || S.stopped || S.paused || ui.rolling) return;
+  if (S.phase === 'predict' || (S.phase === 'rolled' && !S.roll.winner)) { resetPicks(); ui.key = ''; saveNow(); render(); toast('Picks cleared. Nothing lost.'); Sfx.play('skip'); return; }
+  const t = S.turn || { winner: S.roll.winner, performer: other(S.roll.winner), resolved: false };
+  if (t.resolved) return; t.resolved = true; S.turn = t;
+  const c = t.card;
+  if (c && c.quiz) S.players[t.winner].skipped++;
+  else performersOf(c, t).forEach((p) => { if (S.players[p]) S.players[p].skipped++; });
+  logHistory('skipped'); Timer.stop();
+  Sfx.play('skip'); Hap.v(20); toast('Skipped. No penalty.');
+  nextRound();
+}
+function completeTurn(ok) {
+  const t = S && S.turn; if (!t || t.resolved || S.phase !== 'challenge' || S.stopped || S.paused) return;
+  const c0 = t.card; if (c0.steps && (t.step || 0) < c0.steps.length - 1) return;
+  t.resolved = true; const c = t.card;
+  if (c.quiz) { if (ok) S.players[t.winner].done++; else S.players[other(t.winner)].done++; logHistory(ok ? 'done' : 'missed'); }
+  else { performersOf(c, t).forEach((p) => { S.players[p].done++; if (c.cat === 'jackpot') S.players[p].bonus++; }); logHistory('done'); }
+  Sfx.play('done'); Hap.v([40, 30, 60]); FX.burst(innerWidth / 2, innerHeight * 0.45, 34);
+  nextRound();
+}
+
+/* ---------- dice rolling ---------- */
+function readyToRoll() { return !ui.rolling && !S.stopped && !S.paused && ((S.phase === 'predict' && S.locked.him && S.locked.her) || (S.phase === 'rolled' && !S.roll.winner)); }
+async function doRoll() {
+  if (!readyToRoll()) return;
+  ui.rolling = true;
+  const v = RNG.die();
+  S.roll.value = v; S.roll.rolls++; S.totalRolls++; S.phase = 'rolled';
+  const winner = S.preds.him.includes(v) ? 'him' : (S.preds.her.includes(v) ? 'her' : null);
+  S.roll.winner = winner; S.roll.power = null;
+  if (winner && !S.roll.scored) {
+    S.roll.scored = true; S.players[winner].wins++;
+    if (S.mode !== 'quiz' && RNG.int(100) < 24) {
+      const ids = S.mode === 'custom' ? ['reverse', 'double', 'partner', 'freeze', 'skip', 'custom'] : Object.keys(POWERS);
+      S.roll.power = RNG.pick(ids);
+    }
+  } else if (!winner) S.noMatch++;
+  saveNow(); renderHud(); renderStage();
+  $('#dice-area') && $('#dice-area').classList.remove('dice-idle');
+  const hop = $('#dice-hop'); if (hop) { hop.classList.remove('rolling'); void hop.offsetWidth; hop.classList.add('rolling'); }
+  Sfx.play('roll'); Hap.v([30, 40, 30, 40, 30, 40, 70]);
+  await Dice.roll(v, reduceMotion() ? 50 : 1700);
+  ui.rolling = false;
+  if (!S || S.phase !== 'rolled') return;
+  $('#dice-area') && $('#dice-area').classList.add('dice-idle');
+  if (winner) { Sfx.play('win'); Hap.v([80, 40, 120]); const r = $('#dice-area'); if (r) { const b = r.getBoundingClientRect(); FX.burst(b.left + b.width / 2, b.top + b.height / 2, 36); } }
+  else { Sfx.play('miss'); Hap.v(60); }
+  renderHud(); renderRollPanel();
+}
+
+/* ---------- picks ---------- */
+function pickNumber(n) {
+  if (S.phase !== 'predict' || ui.rolling || S.stopped || S.paused) return;
+  const p = pickerNow(); if (!p) return;
+  const takenBy = other(p); if (S.locked[takenBy] && S.preds[takenBy].includes(n)) return;
+  const need = needFor(p), i = ui.sel.indexOf(n);
+  if (i >= 0) ui.sel.splice(i, 1); else { if (ui.sel.length >= need) ui.sel.shift(); ui.sel.push(n); }
+  Sfx.play('tap'); Hap.v(8); renderRollPanel();
+}
+function lockPick() {
+  if (S.phase !== 'predict' || ui.rolling || S.stopped || S.paused) return;
+  const p = pickerNow(); if (!p) return;
+  const need = needFor(p), o = other(p);
+  if (ui.sel.length !== need) return;
+  if (S.locked[o] && ui.sel.some((n) => S.preds[o].includes(n))) { toast('Those numbers are taken. Pick different ones.'); return; }
+  S.preds[p] = ui.sel.slice().sort((a, b) => a - b); S.locked[p] = true; ui.sel = [];
+  Sfx.play('lock'); Hap.v(30); saveNow(); renderRollPanel();
+  if (pickerNow()) toast('Locked in. Pass the phone to ' + rawNm(pickerNow()) + '.');
+}
+function unlockPicks() { if (S.phase !== 'predict' || ui.rolling) return; resetPicks(); saveNow(); renderRollPanel(); }
+
+/* ---------- winning the roll ---------- */
+function claimPrize() {
+  if (S.phase !== 'rolled' || !S.roll.winner || ui.rolling || S.stopped || S.paused) return;
+  const w = S.roll.winner;
+  S.turn = { winner: w, chooser: w, performer: other(w), deck: 'auto', power: S.roll.power ? { id: S.roll.power, state: 'offered' } : null, card: null, resolved: false, redraws: 0 };
+  ui.cv = 'main'; ui.cvData = null; ui.key = '';
+  if (S.turn.power) Sfx.play('power');
+  if (S.mode === 'quiz') { startChallenge(drawQuiz(), {}); return; }
+  S.phase = 'choose';
+  if (S.mode === 'endless' && !S.turn.power) { autoDraw(); return; }
+  saveNow(); render();
+}
+function baseOpts() {
+  const t = S.turn, o = { performer: t.performer, deck: t.deck };
+  if (S.mode === 'midnight') { o.adultOnly = true; o.minLevel = midMin(); }
+  if (S.mode === 'custom') o.customOnly = true;
+  return o;
+}
+const midMin = () => Math.min(P.maxLevel, 3 + Math.floor((S.round - 1) / 4));
+function noCards() { toast('No cards match. Raise the intensity or re-enable a topic.'); render(); }
+function startChallenge(card, o) {
+  o = o || {}; const t = S.turn; if (!t || t.resolved) return;
+  t.card = card; t.src = o.src || null; t.flip = true; t.step = 0;
+  S.phase = 'challenge'; ui.cv = 'main'; ui.key = ''; ui.spin = false;
+  Sfx.play('flip'); Hap.v(25); saveNow(); render();
+}
+function drawAndStart(opts) {
+  const c = draw(opts); if (!c) { noCards(); return; }
+  startChallenge(c, { src: opts });
+}
+function autoDraw() { drawAndStart(baseOpts()); }
+
+/* ---------- power cards ---------- */
+function usePower() {
+  const t = S.turn; if (!t || !t.power || t.power.state !== 'offered' || S.phase !== 'choose') return;
+  t.power.state = 'used'; S.powersUsed++; Sfx.play('power'); Hap.v([40, 30, 40]);
+  const w = t.winner;
+  switch (t.power.id) {
+    case 'wild': t.wild = true; ui.cv = 'cats'; break;
+    case 'reverse': t.performer = w; t.chooser = w; toast('Turns exchanged. You perform it yourself.'); break;
+    case 'partner': t.chooser = other(w); t.performer = w; toast(rawNm(other(w)) + ' chooses for ' + rawNm(w) + '.'); break;
+    case 'double': S.doubleNext = w; toast(rawNm(w) + ' predicts two numbers next round.'); break;
+    case 'mystery': { const o = Object.assign(baseOpts(), { noCustom: false }); const c = draw(o); if (!c) { noCards(); return; } startChallenge(c, { src: o }); return; }
+    case 'jackpot': { const o = { jackpot: true, performer: t.performer }; let c = draw(o); if (!c) { c = draw(baseOpts()); } if (!c) { noCards(); return; } startChallenge(c, { src: o }); return; }
+    case 'freeze': saveNow(); render(); openPause('freeze'); return;
+    case 'skip': resolveSkipPower(); return;
+    case 'custom': saveNow(); render(); openWriter(); return;
+    default: break;
+  }
+  saveNow(); render();
+}
+function resolveSkipPower() { const t = S.turn; t.resolved = true; logHistory('skipped'); Sfx.play('skip'); toast('Power card: skipped without penalty.'); nextRound(); }
+function declinePower() { const t = S.turn; if (t && t.power && t.power.state === 'offered') { t.power.state = 'declined'; saveNow(); render(); } }
+
+/* ---------- pause / stop / freeze ---------- */
+function openPause(kind) {
+  if (!S || S.stopped || S.paused && kind !== 'freeze') return;
+  S.paused = true; Timer.hold();
+  const freeze = kind === 'freeze';
+  const l = Modal.open({ title: freeze ? 'Freeze' : 'Paused', center: true, head: false, blocking: true,
+    body: `<div class="big-ic">${freeze ? '❄️' : '⏸'}</div><h2>${freeze ? 'Time stands still' : 'Game paused'}</h2><p>${freeze ? 'Breathe. Sip some water. Check in with each other. Nothing is lost and nobody loses points.' : 'Timer stopped. Your scores and progress are safe.'}</p>`,
+    foot: `<button class="btn btn-primary" data-act="resume">Resume</button><button class="btn btn-glass" data-act="m-restart">Restart game</button><button class="btn btn-ghost" data-act="m-home">Save &amp; leave</button>` });
+  l.kind = 'pause';
+}
+function resumeFromOverlay() {
+  if (!S) return;
+  Modal.layers.filter((l) => l.kind === 'pause' || l.kind === 'stop').forEach((l) => Modal.close(l));
+  S.paused = false; S.stopped = false; Timer.release(); saveNow(); render();
+}
+function doStop() {
+  if (!S || S.stopped) return;
+  Timer.hold(); S.stopped = true; saveNow(); Hap.v(40);
+  const l = Modal.open({ title: 'Stopped', center: true, head: false, blocking: true,
+    body: `<div class="big-ic">🛑</div><h2>Game stopped</h2><p>No penalties. No questions. Take all the time you need.</p>`,
+    foot: `<button class="btn btn-primary" data-act="resume">Continue playing</button><button class="btn btn-glass" data-act="m-summary-stop">See summary</button><button class="btn btn-glass" data-act="m-home">Save &amp; go home</button><button class="btn btn-ghost" data-act="end-game">End game &amp; clear it</button>` });
+  l.kind = 'stop';
+}
+async function endGame() {
+  const ok = await confirmBox('End this game?', 'The current game and its scoreboard will be cleared. Your custom deck and settings stay.', 'End game', true);
+  if (!ok) return;
+  Modal.closeAll(); Timer.stop(); Store.del(KEY.state); S = null; wakeLock(false); showScreen('home');
+}
+function goHome() { Modal.closeAll(); if (S) { S.paused = false; S.stopped = false; saveNow(); } Timer.stop(); wakeLock(false); showScreen('home'); }
+
+/* =====================================================================
+   Rendering
+   ===================================================================== */
+function renderAll() {
+  if (ui.screen === 'setup') renderSetup();
+  if (ui.screen === 'game' && S) render();
+  const t = Modal.top(); if (t && t.refresh) t.refresh();
+}
+function render() {
+  if (!S) return;
+  renderHud(); renderDock();
+  if (ui.rolling) return;
+  renderStage();
+}
+function renderHud() {
+  if (!S) return;
+  $('#hud-round').innerHTML = `Round ${S.round}<small>${esc(MODES[S.mode].name)}</small>`;
+  $('#hud-level').innerHTML = `<b>${P.maxLevel}</b> ${esc(levelName(P.maxLevel))}`;
+  const turn = S.phase === 'challenge' && S.turn ? S.turn.card && S.turn.card.for : null;
+  const side = (k, cls) => `<span class="sb-p ${cls} ${turn === k || turn === 'both' ? 'turn' : ''}"><span class="nm">${nm(k)}</span><span class="pt" id="pt-${k}">${pts(S.players[k])}</span></span>`;
+  $('#hud-score').innerHTML = side('him', '') + '<span class="sb-vs">VS</span>' + side('her', 'r');
+  ['him', 'her'].forEach((k) => { const v = pts(S.players[k]); if (v > ui.prevPts[k]) { const e = $('#pt-' + k); if (e) { e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); } } ui.prevPts[k] = v; });
+  $('#dock-skip').disabled = ui.rolling;
+}
+function renderDock() { $('#dock-skip').disabled = ui.rolling; }
+
+function setStage(key, html, after) {
+  const st = $('#stage'), changed = ui.key !== key;
+  ui.key = key; st.innerHTML = html;
+  if (changed) { st.scrollTop = 0; } else { const f = st.firstElementChild; if (f) f.classList.remove('enter'); }
+  if (after) after(changed);
+}
+function renderStage() {
+  if (!S) return;
+  if (S.phase === 'predict' || S.phase === 'rolled') return renderRollStage();
+  if (S.phase === 'choose') return renderChoose();
+  if (S.phase === 'challenge') return renderChallenge();
+}
+
+/* ---------- roll stage ---------- */
+function renderRollStage() {
+  const key = 'roll:' + S.round;
+  if (ui.key === key && $('#roll-panel')) { renderRollPanel(); return; }
+  setStage(key, `<div class="roll-stage enter">
+      <div class="round-tag">${esc(MODES[S.mode].name)} · Round ${S.round}</div>
+      <div class="dice-area dice-idle" id="dice-area"><div class="dice-scene"><div class="dice-hop" id="dice-hop"><div class="dice-tilt"><div class="dice" id="dice">${diceFaces()}</div></div></div></div><div class="dice-shadow"></div></div>
+      <div class="roll-panel" id="roll-panel"></div></div>`, () => { Dice.mount($('#dice'), S.roll.value || 6); renderRollPanel(); });
+}
+function lockedPair(win) {
+  const cell = (k) => `<div class="lp ${win === k ? 'win' : ''}"><small>${nm(k)}</small><b>${S.preds[k].length ? S.preds[k].join(' · ') : '–'}</b></div>`;
+  return `<div class="locked-pair">${cell('him')}${cell('her')}</div>`;
+}
+function renderRollPanel() {
+  const el = $('#roll-panel'); if (!el || !S) return;
+  if (S.phase === 'predict') {
+    if (S.locked.him && S.locked.her) {
+      el.innerHTML = `<div class="result-banner">Both picks <em>locked</em><small>${S.doubleFor ? nm(S.doubleFor) + ' holds Double Dice and called two numbers.' : 'Fate decides now.'}</small></div>${lockedPair()}
+        <button class="btn btn-primary" data-act="roll" ${ui.rolling ? 'disabled' : ''}>🎲 Roll the Dice</button>
+        <button class="btn btn-ghost sm" data-act="unlock">Change picks</button>`;
+    } else {
+      const p = pickerNow(), need = needFor(p), o = other(p);
+      const grid = [1, 2, 3, 4, 5, 6].map((n) => {
+        const taken = S.locked[o] && S.preds[o].includes(n), sel = ui.sel.includes(n);
+        return `<button class="num ${sel ? 'sel' : ''} ${taken ? 'taken' : ''}" data-act="pick-num" data-n="${n}" ${taken ? 'disabled' : ''} aria-pressed="${sel}" aria-label="Number ${n}${taken ? ', taken' : ''}">${n}${taken ? `<small>${nm(o)}</small>` : ''}</button>`;
+      }).join('');
+      el.innerHTML = `<div class="who"><b>${nm(p)}</b>, ${need === 2 ? 'choose <b>two</b> lucky numbers' : 'choose your lucky number'}<small>${S.locked[o] ? 'Pass the phone: ' + nm(o) + "'s pick is hidden-safe, only the number is taken." : 'Each player needs a different number.'}</small></div>
+        <div class="num-grid">${grid}</div>
+        <div class="steps"><span class="${S.locked.him ? 'ok' : ''}"><i></i>${nm('him')}</span><span class="${S.locked.her ? 'ok' : ''}"><i></i>${nm('her')}</span></div>
+        <button class="btn btn-primary" data-act="lock" ${ui.sel.length === need ? '' : 'disabled'}>🔒 Lock in ${need === 2 ? 'both numbers' : 'my number'}</button>`;
+    }
+    return;
+  }
+  // rolled
+  if (ui.rolling) { el.innerHTML = `<div class="result-banner">Rolling<em>…</em><small>The dice decide.</small></div>${lockedPair()}<button class="btn btn-primary" disabled>Rolling…</button>`; return; }
+  const w = S.roll.winner;
+  if (w) {
+    const pw = S.roll.power ? POWERS[S.roll.power] : null;
+    el.innerHTML = `<div class="result-banner"><em>${nm(w)}</em> called it!<small>The dice landed on ${S.roll.value}.</small></div>${lockedPair(w)}
+      ${pw ? `<div class="power-ping">${pw.icon} Power card drawn: <b>${esc(pw.name)}</b></div>` : ''}
+      <button class="btn btn-primary" data-act="claim">${S.mode === 'quiz' ? 'Reveal the question' : (S.mode === 'endless' ? 'Draw my challenge' : 'Claim the challenge')}</button>`;
+  } else {
+    el.innerHTML = `<div class="result-banner miss">It landed on <em>${S.roll.value}</em><small>Nobody called it. Roll again, same picks.</small></div>${lockedPair()}
+      <button class="btn btn-primary" data-act="roll">🎲 Roll Again</button><button class="btn btn-ghost sm" data-act="unlock-after">Change picks</button>`;
+  }
+}
+
+/* ---------- choose stage ---------- */
+function catEntries(wild) {
+  const o = baseOpts(); if (wild) { delete o.adultOnly; delete o.minLevel; delete o.customOnly; }
+  const list = [];
+  DATA.categories.forEach((c) => {
+    if (!allowedCat(c, wild ? {} : o)) return;
+    list.push({ c, n: poolFor(Object.assign({}, o, { cat: c.id })).length });
+  });
+  const mine = poolFor(Object.assign({}, o, { cat: 'custom', customOnly: true })).length;
+  return { list, mine, o };
+}
+function chooseHeader() {
+  const t = S.turn, ch = t.chooser, pf = t.performer;
+  const sub = ch === pf ? `a challenge for ${nm(pf)} to take on` : `a challenge for ${nm(pf)}`;
+  return `<div class="banner"><div class="crown">${t.power && t.power.state === 'used' && t.power.id === 'partner' ? '🤝' : '👑'}</div><h2><em>${nm(ch)}</em> chooses</h2><p>${sub}${S.mode === 'midnight' ? ` · Midnight level ${midMin()}+` : ''}</p></div>`;
+}
+function powerPanel() {
+  const t = S.turn; if (!t.power || t.power.state !== 'offered') return '';
+  const p = POWERS[t.power.id];
+  return `<div class="power-card glass glow"><div class="pc-h"><span class="pc-ic">${p.icon}</span><div><b>${esc(p.name)}</b><small>${esc(p.desc)}</small></div></div>
+    <div class="pc-a"><button class="btn btn-gold sm" data-act="power-use">Use it</button><button class="btn btn-glass sm" data-act="power-decline">Not now</button></div></div>`;
+}
+function deckChips() {
+  const t = S.turn, opts = [['auto', 'Auto'], ['him', 'Him'], ['her', 'Her'], ['both', 'Both']];
+  return `<div class="deck-row"><span>Deck</span><div class="mini-seg">${opts.map((o) => `<button class="${t.deck === o[0] ? 'on' : ''}" data-act="set-deck" data-d="${o[0]}">${o[0] === 'him' || o[0] === 'her' ? nm(o[0]) : o[1]}</button>`).join('')}</div></div>`;
+}
+function renderChoose() {
+  const t = S.turn; if (!t) return;
+  const cv = ui.cv, key = `choose:${S.round}:${cv}:${t.power ? t.power.state : ''}:${t.performer}:${t.chooser}`;
+  const mine = Custom.cards.filter((c) => c.active).length;
+  let html = '', after = null;
+  if (cv === 'cats') {
+    const { list, mine: m } = catEntries(!!t.wild);
+    html = `<div class="choose enter" style="min-height:0">
+      <div class="back-row"><button class="icon-btn sm" data-act="back-main" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><h3>${t.wild ? '🌈 Wild: any category' : 'Choose a category'}</h3></div>
+      <div class="cat-grid">${list.map(({ c, n }) => `<button class="cat ${c.adult ? 'adult' : ''}" data-act="pick-cat" data-c="${c.id}" ${n ? '' : 'disabled'}><span class="ci">${c.icon}</span><b>${esc(c.name)}</b><small>${n ? n + ' cards' : 'none at this level'}</small></button>`).join('')}
+      ${Custom.cards.length ? `<button class="cat mine" data-act="pick-cat" data-c="custom" ${m ? '' : 'disabled'}><span class="ci">🖤</span><b>My Midnight Deck</b><small>${m} private cards</small></button>` : ''}</div></div>`;
+  } else if (cv === 'three') {
+    const cards = ui.cvData && ui.cvData.cards || [];
+    html = `<div class="choose enter">
+      <div class="back-row"><button class="icon-btn sm" data-act="back-cats" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><h3>Pick one</h3></div>
+      <div class="cat-grid" style="grid-template-columns:1fr">${cards.map((c, i) => `<button class="choice wide" data-act="pick-three" data-i="${i}" style="min-height:0"><small>${CATS[c.cat] ? CATS[c.cat].icon + ' ' + esc(CATS[c.cat].name) : '🖤 My Midnight Deck'} · Lv ${c.lvl} · for ${esc(forLabel(c.for))}</small><b style="font-weight:500;line-height:1.35">${esc(c.title ? c.title + ': ' : '')}${esc(c.text.length > 120 ? c.text.slice(0, 117) + '…' : c.text)}${c.steps ? ' ' : ''}</b></button>`).join('')}</div></div>`;
+  } else if (cv === 'wheel') {
+    const w = ui.wheel, n = w.cats.length, seg = 360 / n, cols = ['#7a1236', '#3b0b52', '#a3123f', '#24093f'];
+    const grad = w.cats.map((c, i) => `${cols[i % 4]} ${i * seg}deg ${(i + 1) * seg}deg`).join(',');
+    html = `<div class="choose enter">
+      <div class="back-row"><button class="icon-btn sm" data-act="back-main" aria-label="Back" ${ui.spin ? 'disabled' : ''}><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><h3>Romantic Roulette</h3></div>
+      <div class="wheel-wrap"><div class="wheel-ptr"></div><div class="wheel" id="wheel" style="background:conic-gradient(${grad});transform:rotate(${w.rot}deg)">${w.cats.map((c, i) => `<div class="lab" style="transform:rotate(${(i + 0.5) * seg}deg)"><span>${c.icon}</span></div>`).join('')}</div><div class="wheel-hub">♥</div></div>
+      <div class="wheel-name" id="wheel-name">${w.landed ? esc(w.landed.name) : 'Spin to choose a category'}</div>
+      <button class="btn btn-primary" data-act="spin" ${ui.spin ? 'disabled' : ''}>🎡 Spin the wheel</button></div>`;
+  } else if (cv === 'mystery') {
+    const cs = ui.mystery;
+    html = `<div class="choose enter"><div class="back-row"><button class="icon-btn sm" data-act="back-main" aria-label="Back" ${ui.spin ? 'disabled' : ''}><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><h3>Pick a hidden card</h3></div>
+      <div class="mystery">${cs.map((c, i) => `<button class="mcard" data-act="flip-card" data-i="${i}" aria-label="Hidden card ${i + 1}"><span class="mf">🌹</span><span class="mb">${CATS[c.cat] ? CATS[c.cat].icon : '🖤'}</span></button>`).join('')}</div>
+      <p class="hint" style="text-align:center">Trust your instincts. Whatever you pick is revealed.</p></div>`;
+  } else {
+    let btns = '';
+    const m = S.mode;
+    if (m === 'tod') {
+      btns = `<div class="choice-grid">
+        <button class="choice big" data-act="td" data-t="truth"><span class="ic">🗝️</span><b>Truth</b><small>An honest, intimate question</small></button>
+        <button class="choice big" data-act="td" data-t="dare"><span class="ic">🔥</span><b>Dare</b><small>Something bold to do</small></button>
+        <button class="choice" data-act="choose-random"><span class="ic">🎲</span><b>Surprise me</b></button>
+        <button class="choice" data-act="choose-write"><span class="ic">✍️</span><b>Write your own</b></button></div>`;
+    } else if (m === 'roulette') {
+      btns = `<div class="choice-grid"><button class="choice big wide" data-act="open-wheel"><span class="ic">🎡</span><b>Spin the roulette</b><small>The wheel picks the category</small></button>
+        <button class="choice" data-act="choose-write"><span class="ic">✍️</span><b>Write your own</b></button>
+        <button class="choice" data-act="choose-deck" ${mine ? '' : 'disabled'}><span class="ic">🖤</span><b>My Midnight Deck</b><small>${mine} cards</small></button></div>`;
+    } else if (m === 'mystery') {
+      btns = `<div class="choice-grid"><button class="choice big wide" data-act="open-mystery"><span class="ic">🃏</span><b>Reveal three hidden cards</b><small>Pick one, no peeking</small></button>
+        <button class="choice" data-act="choose-write"><span class="ic">✍️</span><b>Write your own</b></button>
+        <button class="choice" data-act="choose-deck" ${mine ? '' : 'disabled'}><span class="ic">🖤</span><b>My Midnight Deck</b><small>${mine} cards</small></button></div>`;
+    } else if (m === 'custom') {
+      btns = `<div class="choice-grid"><button class="choice big" data-act="choose-write"><span class="ic">✍️</span><b>Write a challenge</b><small>Private, on the spot</small></button>
+        <button class="choice big" data-act="choose-deck" ${mine ? '' : 'disabled'}><span class="ic">🖤</span><b>Draw from my deck</b><small>${mine ? mine + ' active cards' : 'Your deck is empty'}</small></button>
+        <button class="choice wide" data-act="open-deck-manage"><span class="ic">🗂️</span><b>Manage my deck</b></button></div>`;
+    } else if (m === 'endless') {
+      btns = `<div class="choice-grid"><button class="choice big wide" data-act="choose-random"><span class="ic">♾️</span><b>Draw a card</b></button></div>`;
+    } else { // classic + midnight
+      const mid = m === 'midnight';
+      btns = `${deckChips()}<div class="choice-grid">
+        <button class="choice" data-act="choose-cats"><span class="ic">🗂️</span><b>${mid ? 'Adult categories' : 'Pick a category'}</b><small>Browse the decks</small></button>
+        <button class="choice" data-act="choose-random"><span class="ic">🎲</span><b>${mid ? 'Draw Midnight card' : 'Random card'}</b><small>Let fate decide</small></button>
+        <button class="choice" data-act="choose-write"><span class="ic">✍️</span><b>Write your own</b><small>A private challenge</small></button>
+        <button class="choice" data-act="choose-deck" ${mine ? '' : 'disabled'}><span class="ic">🖤</span><b>My Midnight Deck</b><small>${mine ? mine + ' active cards' : 'Empty. Add cards in the menu'}</small></button></div>`;
+    }
+    html = `<div class="choose enter">${chooseHeader()}${powerPanel()}${btns}</div>`;
+  }
+  setStage(key, html, after);
+}
+
+/* ---------- challenge stage ---------- */
+function timerSecondsFor(c) {
+  if (!P.timer) return 0;
+  if (c.timer) return c.timer;
+  return (c.type === 'truth' || c.quiz) ? 0 : P.timer;
+}
+function renderChallenge() {
+  const t = S.turn; if (!t || !t.card) { S.phase = 'choose'; return render(); }
+  const c = t.card, quiz = !!c.quiz, jack = c.cat === 'jackpot', cat = CATS[c.cat];
+  const steps = c.steps || null, si = steps ? clamp(t.step || 0, 0, steps.length - 1) : 0, lastStep = !steps || si === steps.length - 1;
+  const key = `ch:${S.round}:${c.id}:${si}`, secs = quiz ? 0 : timerSecondsFor(c), swaps = 3 - (t.redraws || 0);
+  const forP = quiz ? `${rawNm(t.winner)} guesses` : 'For ' + forLabel(c.for);
+  const canSwap = !!t.src && !quiz ? swaps > 0 : (quiz && swaps > 0);
+  const icon = jack ? '💎' : (quiz ? '💘' : (cat ? cat.icon : '🖤'));
+  const catPill = jack ? '<span class="pill gold">💎 Jackpot · double points</span>' : (quiz ? '<span class="pill">Couple Quiz</span>' : `<span class="pill">${cat ? esc(cat.name) : 'My Midnight Deck'}</span>`);
+  const html = `<div class="challenge enter">
+    <div class="ch-meta"><span class="pill for">${esc(forP)}</span>${catPill}<span class="pill">Lv ${c.lvl} · ${esc(levelName(c.lvl))}</span>${c.type === 'truth' ? '<span class="pill">Truth</span>' : ''}</div>
+    <article class="card-face glow ${jack ? 'jackpot' : ''} ${quiz ? 'quiz' : ''} ${t.flip && si === 0 ? 'flipin' : ''}"><div class="cf-ic">${icon}</div>${c.title ? `<h3>${esc(c.title)}</h3>` : ''}${steps ? `<div class="step-lab">Step ${si + 1} of ${steps.length}</div><div class="step-dots">${steps.map((x, i) => `<i class="${i <= si ? 'on' : ''}"></i>`).join('')}</div>` : ''}<p>${esc(steps ? steps[si] : c.text)}</p>${quiz ? `<small class="hint" style="margin:6px 0 0">${esc(rawNm(other(t.winner)))} knows the answer and judges.</small>` : ''}</article>
+    ${secs ? `<div class="timer-box"><div class="timer" id="timer"><svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="44"/><circle class="bar" id="timer-bar" cx="50" cy="50" r="44" stroke-dasharray="${CIRC.toFixed(2)}" stroke-dashoffset="0"/></svg><div class="t-read" id="timer-read">${secs}</div></div><button class="btn btn-glass sm" id="timer-btn" data-act="timer-toggle">Start timer</button></div>` : ''}
+    ${quiz ? `<div class="ch-actions two"><button class="btn btn-ok" data-act="quiz-yes">✓ Got it right</button><button class="btn btn-glass" data-act="quiz-no">✗ Missed it</button></div>`
+      : `<div class="ch-actions ${canSwap ? '' : 'two'}">${lastStep ? '<button class="btn btn-ok" data-act="done">✓ Done</button>' : '<button class="btn btn-primary" data-act="next-step">Next step ➜</button>'}${canSwap ? `<button class="btn btn-glass" data-act="redraw" aria-label="Swap for a new card, ${swaps} left">↻ Swap <small style="opacity:.6">${swaps}</small></button>` : ''}</div>`}
+  </div>`;
+  setStage(key, html, (changed) => {
+    t.flip = false;
+    if (changed) { if (secs) Timer.init(secs); else Timer.stop(); } else if (secs) Timer.paint();
+  });
+}
+
+/* ---------- setup / gate ---------- */
+function renderGate() {
+  $('#gate-topics').innerHTML = DATA.categories.map((c) => `<button class="chip ${P.blocked.includes(c.id) ? 'off' : 'on'}" data-act="gate-topic" data-c="${c.id}" aria-pressed="${!P.blocked.includes(c.id)}">${c.icon} ${esc(c.name)}</button>`).join('');
+  $('#gate-err').textContent = '';
+}
+function renderSetup() {
+  $('#name-him').value = P.names.him; $('#name-her').value = P.names.her;
+  $('#mode-grid').innerHTML = Object.keys(MODES).map((id) => { const m = MODES[id]; return `<button class="mode ${P.mode === id ? 'on' : ''}" data-act="set-mode" data-m="${id}" aria-pressed="${P.mode === id}">${m.adult ? '<span class="tag18">18+</span>' : ''}<b>${m.icon} ${esc(m.name)}</b><small>${esc(m.desc)}</small></button>`; }).join('');
+  $('#setup-levels').innerHTML = levelButtons();
+  $('#setup-adult').checked = P.adult;
+  $('#setup-timer').innerHTML = TIMER_OPTS.map((s) => `<button class="${P.timer === s ? 'on' : ''}" data-act="set-timer" data-t="${s}">${s ? s + 's' : 'Off'}</button>`).join('');
+  $('#setup-err').textContent = '';
+}
+function levelButtons() {
+  return LEVELS.map((l) => `<button class="lvl ${P.maxLevel === l.id ? 'on' : ''}" data-act="set-lvl" data-l="${l.id}" ${l.id === 5 && !P.adult ? 'disabled' : ''} aria-pressed="${P.maxLevel === l.id}"><span class="n">${l.id}</span><span class="flames">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= l.id ? 'f' : ''}"></i>`).join('')}</span><span>${esc(l.name)}</span></button>`).join('');
+}
+function setAdult(on) {
+  P.adult = !!on;
+  if (!P.adult) {
+    if (P.maxLevel > 4) P.maxLevel = 4;
+    if (P.mode === 'midnight') { P.mode = 'classic'; toast('Switched to Classic Dice.'); }
+    if (S && S.mode === 'midnight') { S.mode = 'classic'; toast('Midnight Challenge needs Midnight Mode. Switched to Classic.'); }
+  }
+  savePrefs(); renderAll();
+}
+function setLevel(n) {
+  if (n === 5 && !P.adult) { toast('Level 5 needs Midnight Mode (18+).'); return; }
+  P.maxLevel = clamp(n, 1, 5); savePrefs(); renderAll();
+}
+
+/* =====================================================================
+   Sheets: menu, scoreboard, history, summary, intensity, settings, help
+   ===================================================================== */
+function menuItem(act, ic, label, sub, cls) { return `<button class="menu-item ${cls || ''}" data-act="${act}"><span class="i">${ic}</span><span>${label}${sub ? `<small>${sub}</small>` : ''}</span></button>`; }
+function openMenu() {
+  Modal.open({ title: 'Menu', body: `<div class="menu-list">
+    ${menuItem('m-score', '🏆', 'Scoreboard', 'Wins, completed, skipped')}
+    ${menuItem('m-history', '📜', 'Round history', S.history.length + ' rounds recorded')}
+    ${menuItem('m-summary', '📊', 'Session summary', 'Totals and highlights')}
+    ${menuItem('m-intensity', '🔥', 'Intensity', 'Currently Level ' + P.maxLevel + ' · ' + esc(levelName(P.maxLevel)))}
+    ${menuItem('m-deck', '🖤', 'My Midnight Deck', Custom.cards.length + ' private cards')}
+    ${menuItem('m-settings', '⚙️', 'Settings', 'Sound, vibration, timer, topics')}
+    ${menuItem('m-help', '❓', 'How to play')}
+    ${menuItem('m-restart', '🔄', 'Restart game', 'Reset scores and start over')}
+    ${menuItem('m-home', '🏠', 'Save &amp; go home')}</div>` });
+}
+function openScore() {
+  const a = S.players.him, b = S.players.her, pa = pts(a), pb = pts(b);
+  const col = (k, p, lead) => `<div class="sc ${lead ? 'lead' : ''}"><h3>${nm(k)}${lead ? ' 👑' : ''}</h3><div class="big">${pts(p)}</div><ul><li>Roll wins <b>${p.wins}</b></li><li>Completed <b>${p.done}</b></li><li>Skipped <b>${p.skipped}</b></li><li>Jackpot bonus <b>${p.bonus}</b></li></ul></div>`;
+  Modal.open({ title: 'Scoreboard', body: `<div class="score-cols">${col('him', a, pa > pb)}${col('her', b, pb > pa)}</div><p class="privacy">Points: 1 per roll win, 1 per completed challenge, +1 jackpot bonus. Skipping never costs points.</p>` });
+}
+const statusLabel = { done: '✓ Completed', skipped: '↷ Skipped', missed: '✗ Missed' };
+function openHistory() {
+  const items = S.history.slice().reverse().map((h) => `<div class="h-item"><div class="hh"><span>Round ${h.n} · ${h.winner ? esc(rawNm(h.winner)) + ' won (🎲 ' + h.value + ')' : 'No winner'}</span><span class="st ${h.status}">${statusLabel[h.status] || h.status}</span></div>
+    <p>${h.text ? esc(h.text) : '<span style="color:var(--muted)">No card drawn</span>'}</p>${h.power ? `<div class="hh"><span>${POWERS[h.power].icon} ${esc(POWERS[h.power].name)}</span><span>${h.cat && CATS[h.cat] ? esc(CATS[h.cat].name) : ''}</span></div>` : ''}</div>`).join('');
+  Modal.open({ title: 'Round history', body: `<div class="hist">${items || '<div class="empty">No rounds finished yet. Complete or skip a challenge and it appears here.</div>'}</div>${S.noMatch ? `<p class="privacy">${S.noMatch} roll${S.noMatch > 1 ? 's' : ''} where nobody called the number.</p>` : ''}` });
+}
+const fmtDur = (ms) => { const m = Math.floor(ms / 60000); return m >= 60 ? Math.floor(m / 60) + 'h ' + (m % 60) + 'm' : Math.max(m, 0) + ' min'; };
+function summaryHtml() {
+  const h = S.history, done = h.filter((x) => x.status === 'done').length, skipped = h.filter((x) => x.status === 'skipped').length;
+  const counts = {}; h.filter((x) => x.status === 'done' && x.cat).forEach((x) => { counts[x.cat] = (counts[x.cat] || 0) + 1; });
+  const topCat = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
+  const maxLvl = h.filter((x) => x.status === 'done' && x.lvl).reduce((m, x) => Math.max(m, x.lvl), 0);
+  const st = (v, l) => `<div class="stat"><b>${v}</b><small>${l}</small></div>`;
+  return `<div class="stat-grid">${st(h.length, 'Rounds played')}${st(fmtDur(S.activeMs), 'Time played')}${st(S.players.him.wins, esc(rawNm('him')) + ' wins')}${st(S.players.her.wins, esc(rawNm('her')) + ' wins')}${st(done, 'Completed')}${st(skipped, 'Skipped')}${st(S.totalRolls, 'Dice rolled')}${st(S.powersUsed, 'Power cards')}</div>
+    <div class="stat-grid">${st(topCat ? (topCat === 'jackpot' ? '💎' : (CATS[topCat] ? CATS[topCat].icon : '🖤')) : '–', 'Favourite deck')}${st(maxLvl ? 'Lv ' + maxLvl : '–', 'Boldest challenge')}</div>
+    <p class="privacy">Skipped challenges and stopped games never count against anyone.</p>`;
+}
+function openSummary(fromStop) {
+  Modal.open({ title: 'Session summary', body: summaryHtml(), foot: fromStop ? '' : `<button class="btn btn-glass" data-act="close-modal">Keep playing</button><button class="btn btn-danger" data-act="end-game">End game &amp; clear</button>` });
+}
+function openIntensity() {
+  const l = Modal.open({ title: 'Intensity', body: '' });
+  l.refresh = () => l.set(`<p class="hint" style="margin:0">Only cards up to this level are drawn. Change it any time.</p><div class="levels">${levelButtons()}</div>
+    <label class="switch-row"><span><b>Midnight Mode</b><small>18+ decks and Level 5</small></span><input type="checkbox" class="switch" data-set="adult" ${P.adult ? 'checked' : ''}></label>`);
+  l.refresh();
+}
+function openSettings() {
+  const l = Modal.open({ title: 'Settings', body: '' });
+  const sw = (key, label, sub) => `<label class="switch-row"><span><b>${label}</b>${sub ? `<small>${sub}</small>` : ''}</span><input type="checkbox" class="switch" data-set="${key}" ${P[key] ? 'checked' : ''}></label>`;
+  l.refresh = () => l.set(`
+    <div class="set-group"><h3>Sound &amp; feel</h3>${sw('sfx', 'Sound effects')}${sw('music', 'Background music', 'Soft ambient pads')}
+      <label class="switch-row" style="flex-direction:column;align-items:stretch;gap:2px"><span><b>Volume</b></span><input type="range" min="0" max="100" value="${Math.round(P.volume * 100)}" data-set="volume" aria-label="Volume"></label>
+      ${sw('vibration', 'Vibration', navigator.vibrate ? 'Haptic feedback' : 'Not supported on this device')}${sw('effects', 'Floating hearts &amp; particles')}</div>
+    <div class="set-group"><h3>Gameplay</h3><span style="font-size:.78rem;color:var(--muted)">Challenge timer</span><div class="seg">${TIMER_OPTS.map((s) => `<button class="${P.timer === s ? 'on' : ''}" data-act="set-timer" data-t="${s}">${s ? s + 's' : 'Off'}</button>`).join('')}</div>
+      <span style="font-size:.78rem;color:var(--muted);margin-top:10px">Maximum intensity</span><div class="levels">${levelButtons()}</div>
+      ${sw('adult', 'Midnight Mode (18+)', 'Adult decks, Level 5')}</div>
+    <div class="set-group"><h3>Topics we leave out</h3><div class="chips">${DATA.categories.map((c) => `<button class="chip ${P.blocked.includes(c.id) ? 'off' : 'on'}" data-act="gate-topic" data-c="${c.id}">${c.icon} ${esc(c.name)}</button>`).join('')}</div></div>
+    <div class="set-group"><h3>Privacy</h3>${sw('persistCustom', 'Remember my custom cards', 'Off = kept in memory only, gone when you close the app')}${sw('customInRandom', 'Mix custom cards into random draws')}${sw('redactHistory', 'Hide private card text in history')}
+      <p class="privacy">Everything stays on this device. No accounts, no servers, no analytics.</p>
+      <button class="btn btn-danger sm" data-act="clear-all" style="margin-top:8px">Clear all private data</button></div>`);
+  l.refresh();
+}
+function openHelp() {
+  Modal.open({ title: 'How to play', body: `<div class="help">
+    <h3>The round</h3><ul><li>Each player secretly picks a different number from 1 to 6 and locks it in.</li><li>Roll the dice. Whoever called it wins the round and chooses a challenge for their partner.</li><li>If nobody called it, roll again.</li></ul>
+    <h3>Choosing</h3><ul><li>Pick a category, draw a random card, write your own, or draw from your private Midnight Deck.</li><li>Cards never repeat in a session until a deck runs out.</li></ul>
+    <h3>Power cards</h3><ul><li>Winning a roll sometimes reveals a power card: Wild, Reverse, Double Dice, Mystery, Partner's Choice, Jackpot, Freeze, Skip or Custom.</li></ul>
+    <h3>Always in control</h3><ul><li><b>Skip</b> moves on with no penalty. <b>Stop</b> freezes everything instantly. Both are always on screen.</li><li>Intensity can be changed at any moment from the top bar.</li></ul>
+    <h3>Modes</h3><ul>${Object.keys(MODES).map((k) => `<li><b>${MODES[k].name}</b>: ${MODES[k].desc}</li>`).join('')}</ul></div>` });
+}
+
+/* ---------- Custom Midnight Deck manager ---------- */
+let deckLayer = null;
+function openDeck() {
+  if (deckLayer && Modal.layers.includes(deckLayer)) return;
+  deckLayer = Modal.open({ title: 'My Midnight Deck', cls: 'tall', onClose: () => { deckLayer = null; } });
+  deckLayer.refresh = () => { if (!deckLayer.editing) renderDeckList(); };
+  renderDeckList();
+}
+function renderDeckList() {
+  const l = deckLayer; if (!l) return; l.editing = false;
+  const list = Custom.cards.map((c) => `<div class="deck-card ${c.active ? '' : 'inactive'}"><h4>${esc(c.title || 'Untitled')}</h4><p>${esc(c.text)}</p>
+    <div class="tags"><span class="pill for">${esc(forLabel2(c.for))}</span><span class="pill">Lv ${c.lvl}</span><span class="pill">${c.timer ? '⏱ ' + c.timer + 's' : 'No timer'}</span><span class="pill">Odds ×${c.weight}</span>${c.steps ? '<span class="pill">Step-by-step</span>' : ''}</div>
+    <div class="ops"><label class="check" style="font-size:.78rem;gap:6px"><input type="checkbox" data-deck-toggle="${esc(c.id)}" ${c.active ? 'checked' : ''}><span class="box" style="flex-basis:20px;height:20px"></span>Active</label><span style="flex:1"></span><button class="btn btn-glass sm" data-act="deck-edit" data-id="${esc(c.id)}">Edit</button><button class="btn btn-danger sm" data-act="deck-del" data-id="${esc(c.id)}">Delete</button></div></div>`).join('');
+  l.set(`<p class="privacy" style="margin:0">Your cards are private. ${P.persistCustom ? 'They are saved only in this browser.' : 'Storage is off: they exist only until you close the app.'} They are never sent anywhere. Unlimited cards.</p>
+    ${list || '<div class="empty">Your deck is empty.<br>Write your own private instructions and they join the dice-winning draw.</div>'}`);
+  l.foot(`<button class="btn btn-primary" data-act="deck-new">＋ New card</button>${Custom.cards.length > 1 ? '<button class="btn btn-glass" data-act="deck-shuffle">🔀 Shuffle deck</button>' : ''}`);
+}
+const forLabel2 = (f) => (f === 'both' ? 'Both' : (S ? rawNm(f) : (P.names[f] || (f === 'him' ? 'Him' : 'Her'))));
+function renderDeckForm(id) {
+  const l = deckLayer; if (!l) return; l.editing = true;
+  const c = id ? Custom.cards.find((x) => x.id === id) : { title: '', text: '', for: 'both', lvl: Math.min(P.maxLevel, 3), timer: 0, weight: 3, active: true, steps: false };
+  const nmh = (P.names.him || (S && rawNm('him')) || 'Him'), nmr = (P.names.her || (S && rawNm('her')) || 'Her');
+  l.set(`<form class="form" id="deck-form" data-id="${id ? esc(id) : ''}" onsubmit="return false">
+    <label class="field"><span>Title</span><input id="df-title" maxlength="40" value="${esc(c.title)}" placeholder="e.g. The Velvet Hour" autocomplete="off"></label>
+    <label class="field"><span>Instructions</span><textarea id="df-text" maxlength="600" placeholder="Write the full challenge…">${esc(c.text)}</textarea></label>
+    <div class="two"><label class="field"><span>Assigned to</span><select id="df-for"><option value="him" ${c.for === 'him' ? 'selected' : ''}>${esc(nmh)} (him)</option><option value="her" ${c.for === 'her' ? 'selected' : ''}>${esc(nmr)} (her)</option><option value="both" ${c.for === 'both' ? 'selected' : ''}>Both of you</option></select></label>
+      <label class="field"><span>Intensity</span><select id="df-lvl">${LEVELS.map((x) => `<option value="${x.id}" ${c.lvl === x.id ? 'selected' : ''}>${x.id} · ${esc(x.name)}</option>`).join('')}</select></label></div>
+    <label class="field"><span>Countdown timer (optional)</span><select id="df-timer">${CARD_TIMER_OPTS.concat(CARD_TIMER_OPTS.includes(c.timer) ? [] : [c.timer]).sort((a, b) => a - b).map((s) => `<option value="${s}" ${c.timer === s ? 'selected' : ''}>${s ? (s >= 60 && s % 60 === 0 ? s / 60 + ' min' : s + ' sec') : 'No timer'}</option>`).join('')}</select></label>
+    <label class="field"><span>Random selection probability</span><div class="range-row"><input type="range" id="df-weight" min="1" max="10" value="${c.weight}"><output id="df-weight-out">×${c.weight}</output></div><small class="hint" style="margin:0">×1 is as likely as any built-in card. ×10 is ten times as likely.</small></label>
+    <label class="check"><input type="checkbox" id="df-steps" ${c.steps ? 'checked' : ''}><span class="box"></span><span>Step-by-step: each line of the instructions becomes its own step</span></label>
+    <label class="check"><input type="checkbox" id="df-active" ${c.active ? 'checked' : ''}><span class="box"></span><span>Active (can be drawn)</span></label>
+    <p class="err" id="df-err" role="alert"></p></form>`);
+  l.foot(`<button class="btn btn-primary" data-act="deck-save">Save card</button><button class="btn btn-glass" data-act="deck-cancel">Cancel</button>`);
+}
+function saveDeckForm() {
+  const f = $('#deck-form'); if (!f) return;
+  const title = $('#df-title').value.trim(), text = $('#df-text').value.trim(), err = $('#df-err');
+  if (!title) { err.textContent = 'Please give your card a title.'; $('#df-title').focus(); return; }
+  if (!text) { err.textContent = 'Please write the instructions.'; $('#df-text').focus(); return; }
+  const c = Custom.sanitize({ id: f.dataset.id || uid(), title, text, for: $('#df-for').value, lvl: $('#df-lvl').value, timer: $('#df-timer').value, weight: $('#df-weight').value, active: $('#df-active').checked, steps: $('#df-steps').checked });
+  Custom.upsert(c); toast(f.dataset.id ? 'Card updated.' : 'Card added to your deck.'); renderDeckList();
+  if (S && S.phase === 'choose') render();
+}
+
+/* ---------- On-the-spot custom challenge writer ---------- */
+function openWriter() {
+  const t = S && S.turn; if (!t || S.phase !== 'choose' || t.resolved) return;
+  const pf = t.performer;
+  const l = Modal.open({ title: 'Write a challenge', body: `<form class="form" id="wr-form" onsubmit="return false">
+    <label class="field"><span>Instructions</span><textarea id="wr-text" maxlength="600" placeholder="Something only the two of you would dare…"></textarea></label>
+    <div class="two"><label class="field"><span>Who does it</span><select id="wr-for"><option value="${pf}">${esc(rawNm(pf))}</option><option value="${other(pf)}">${esc(rawNm(other(pf)))}</option><option value="both">Both of you</option></select></label>
+    <label class="field"><span>Timer</span><select id="wr-timer">${CARD_TIMER_OPTS.map((s) => `<option value="${s}">${s ? (s >= 60 && s % 60 === 0 ? s / 60 + ' min' : s + ' sec') : 'None'}</option>`).join('')}</select></label></div>
+    <label class="check"><input type="checkbox" id="wr-save"><span class="box"></span><span>Also save it to my Midnight Deck</span></label>
+    <p class="err" id="wr-err" role="alert"></p></form>`,
+    foot: `<button class="btn btn-primary" data-act="writer-go">Use this challenge</button><button class="btn btn-glass" data-act="close-modal">Cancel</button>` });
+  l.kind = 'writer';
+}
+function submitWriter() {
+  const txt = $('#wr-text'); if (!txt) return;
+  const text = txt.value.trim(); if (!text) { $('#wr-err').textContent = 'Write something first.'; txt.focus(); return; }
+  const t = S.turn; if (!t || t.resolved || S.phase !== 'choose') { Modal.closeAll(); return; }
+  const who = $('#wr-for').value, timer = parseInt($('#wr-timer').value, 10) || 0;
+  let card = { id: 'w:' + uid(), cat: 'custom', lvl: P.maxLevel, for: who, text, title: '', timer, type: 'dare', custom: true };
+  if ($('#wr-save').checked) { const c = Custom.sanitize({ id: uid(), title: text.slice(0, 28) + (text.length > 28 ? '…' : ''), text, for: who, lvl: P.maxLevel, timer, weight: 3, active: true }); Custom.upsert(c); card = Custom.toCard(c); S.used.push(card.id); toast('Saved to your Midnight Deck.'); }
+  Modal.closeAll(); startChallenge(card, {});
+}
+
+/* =====================================================================
+   Actions (event delegation — every button maps to one handler)
+   ===================================================================== */
+const Actions = {
+  'new-game': async () => {
+    if (validState(Store.get(KEY.state, null))) { if (!(await confirmBox('Start a new game?', 'Your saved game and its scoreboard will be replaced.', 'Start new', true))) return; }
+    if (!P.onboarded) { renderGate(); showScreen('gate'); } else { renderSetup(); showScreen('setup'); }
+  },
+  continue: () => resumeGame(),
+  'back-home': () => showScreen('home'),
+  'open-settings': () => openSettings(),
+  'open-help': () => openHelp(),
+  'open-deck': () => openDeck(),
+  'open-deck-manage': () => openDeck(),
+  fullscreen: () => toggleFs(),
+  'close-modal': () => Modal.close(),
+  'gate-topic': (el) => { const id = el.dataset.c, i = P.blocked.indexOf(id); if (i >= 0) P.blocked.splice(i, 1); else P.blocked.push(id); savePrefs(); el.classList.toggle('off'); el.classList.toggle('on'); el.setAttribute('aria-pressed', String(!P.blocked.includes(id))); if (S && S.phase === 'choose') render(); },
+  'gate-continue': () => {
+    const err = $('#gate-err');
+    if (!$('#gate-age').checked) { err.textContent = 'Please confirm that you are both 18 or older.'; return; }
+    if (!$('#gate-agree').checked) { err.textContent = 'Please agree to the ground rules to continue.'; return; }
+    P.onboarded = true; savePrefs(); renderSetup(); showScreen('setup');
+  },
+  'set-mode': (el) => {
+    const m = el.dataset.m; P.mode = m;
+    if (MODES[m].adult) { if (!P.adult) { P.adult = true; toast('Midnight Mode switched on for this mode.'); } if (P.maxLevel < 3) P.maxLevel = 3; }
+    savePrefs(); renderSetup();
+  },
+  'set-lvl': (el) => setLevel(parseInt(el.dataset.l, 10)),
+  'set-timer': (el) => { P.timer = parseInt(el.dataset.t, 10); savePrefs(); renderAll(); },
+  'setup-start': () => {
+    const a = $('#name-him').value.trim(), b = $('#name-her').value.trim(), err = $('#setup-err');
+    if (!a || !b) { err.textContent = 'Both players need a name.'; (a ? $('#name-her') : $('#name-him')).focus(); return; }
+    if (a.toLowerCase() === b.toLowerCase()) { err.textContent = 'Please use two different names.'; return; }
+    P.names = { him: a.slice(0, 16), her: b.slice(0, 16) };
+    if (MODES[P.mode].adult && !P.adult) { err.textContent = 'This mode needs Midnight Mode switched on.'; return; }
+    savePrefs(); startGame();
+  },
+  skip: () => resolveSkip(),
+  pause: () => openPause('pause'),
+  stop: () => doStop(),
+  resume: () => resumeFromOverlay(),
+  'end-game': () => endGame(),
+  'open-menu': () => { if (S && !S.paused && !S.stopped) openMenu(); },
+  'open-score': () => { if (S) openScore(); },
+  'open-intensity': () => openIntensity(),
+  'm-score': () => { Modal.close(); openScore(); },
+  'm-intensity': () => { Modal.close(); openIntensity(); },
+  'm-deck': () => { Modal.close(); openDeck(); },
+  'm-settings': () => { Modal.close(); openSettings(); },
+  'm-help': () => { Modal.close(); openHelp(); },
+  'm-history': () => { Modal.close(); openHistory(); },
+  'm-summary': () => { Modal.close(); openSummary(false); },
+  'm-summary-stop': () => openSummary(true),
+  'm-restart': async () => {
+    if (!(await confirmBox('Restart the game?', 'Scores, history and played cards reset. Names and settings stay.', 'Restart', true))) return;
+    Modal.closeAll(); Timer.stop(); startGame(); toast('Fresh start.');
+  },
+  'm-home': () => goHome(),
+  'clear-all': async () => {
+    if (!(await confirmBox('Clear all private data?', 'This permanently erases your saved game, custom deck, names and settings from this device.', 'Erase everything', true))) return;
+    Modal.closeAll(); Timer.stop(); Store.wipe(); P = JSON.parse(JSON.stringify(DEFAULT_PREFS)); Custom.cards = []; S = null; sanitizePrefs();
+    Sfx.stopMusic(); FX.toggle(); wakeLock(false); showScreen('home'); toast('All private data erased.');
+  },
+  /* predictions + dice */
+  'pick-num': (el) => pickNumber(parseInt(el.dataset.n, 10)),
+  lock: () => lockPick(),
+  unlock: () => unlockPicks(),
+  'unlock-after': () => { if (S.phase === 'rolled' && !S.roll.winner && !ui.rolling) { S.phase = 'predict'; resetPicks(); ui.key = ''; saveNow(); render(); } },
+  roll: () => doRoll(),
+  claim: () => claimPrize(),
+  /* choosing */
+  'power-use': () => usePower(),
+  'power-decline': () => declinePower(),
+  'set-deck': (el) => { S.turn.deck = el.dataset.d; saveNow(); render(); },
+  'choose-cats': () => { ui.cv = 'cats'; render(); },
+  'back-main': () => { if (ui.spin) return; ui.cv = 'main'; render(); },
+  'back-cats': () => { ui.cv = 'cats'; render(); },
+  'choose-random': () => {
+    if (S.phase !== 'choose') return;
+    if (S.mode === 'midnight' && RNG.int(100) < 45) { const o = Object.assign(baseOpts(), { cat: 'sequence' }); if (pickPool(o).length) { drawAndStart(o); return; } }
+    drawAndStart(baseOpts());
+  },
+  'next-step': () => {
+    const t = S.turn; if (!t || S.phase !== 'challenge' || t.resolved || S.stopped || S.paused) return;
+    const c = t.card; if (!c.steps || (t.step || 0) >= c.steps.length - 1) return;
+    t.step = (t.step || 0) + 1; t.flip = false; Timer.stop(); Sfx.play('flip'); Hap.v([25, 30, 25]); saveNow(); render();
+  },
+  'choose-deck': () => { if (S.phase === 'choose') drawAndStart(Object.assign(baseOpts(), { customOnly: true, cat: 'custom', adultOnly: false, minLevel: 1 })); },
+  'choose-write': () => openWriter(),
+  td: (el) => { if (S.phase === 'choose') drawAndStart(Object.assign(baseOpts(), { type: el.dataset.t })); },
+  'pick-cat': (el) => {
+    if (S.phase !== 'choose') return; const id = el.dataset.c, t = S.turn;
+    const o = Object.assign(baseOpts(), { cat: id }); if (id === 'custom') { o.customOnly = true; o.adultOnly = false; o.minLevel = 1; }
+    if (t.wild) { delete o.adultOnly; delete o.minLevel; delete o.customOnly; if (id === 'custom') o.customOnly = true;
+      const cards = drawMany(o, 3); if (!cards.length) { noCards(); return; } ui.cvData = { cards, o }; ui.cv = 'three'; render(); return; }
+    drawAndStart(o);
+  },
+  'pick-three': (el) => {
+    const d = ui.cvData; if (!d || S.phase !== 'choose') return; const c = d.cards[parseInt(el.dataset.i, 10)]; if (!c) return;
+    S.used.push(c.id); startChallenge(c, { src: d.o });
+  },
+  'open-wheel': () => {
+    const { list } = catEntries(false), usable = list.filter((x) => x.n > 0).map((x) => x.c);
+    if (!usable.length) { noCards(); return; }
+    ui.wheel = { cats: RNG.shuffle(usable).slice(0, 8), rot: 0, landed: null }; ui.cv = 'wheel'; render();
+  },
+  spin: async () => {
+    if (ui.spin || S.phase !== 'choose' || ui.cv !== 'wheel') return;
+    ui.spin = true; const w = ui.wheel, n = w.cats.length, seg = 360 / n, idx = RNG.int(n);
+    const cur = ((w.rot % 360) + 360) % 360, delta = (((-(idx + 0.5) * seg - cur) % 360) + 360) % 360;
+    w.rot += 360 * 5 + delta; w.landed = null;
+    const wheel = $('#wheel'); $$('[data-act=spin],[data-act=back-main]').forEach((b) => { b.disabled = true; });
+    Sfx.play('roll'); Hap.v([20, 60, 20, 60, 20]);
+    if (wheel) { wheel.style.transition = reduceMotion() ? 'none' : ''; void wheel.offsetWidth; wheel.style.transform = `rotate(${w.rot}deg)`; }
+    await sleep(reduceMotion() ? 50 : 4300);
+    if (!S || S.phase !== 'choose') { ui.spin = false; return; }
+    w.landed = w.cats[idx]; const nameEl = $('#wheel-name'); if (nameEl) nameEl.textContent = w.landed.icon + ' ' + w.landed.name;
+    Sfx.play('win'); Hap.v(80); await sleep(1100);
+    ui.spin = false; if (!S || S.phase !== 'choose') return;
+    drawAndStart(Object.assign(baseOpts(), { cat: w.landed.id }));
+  },
+  'open-mystery': () => {
+    const cards = drawMany(baseOpts(), 3); if (!cards.length) { noCards(); return; }
+    ui.mystery = cards; ui.cv = 'mystery'; render();
+  },
+  'flip-card': async (el) => {
+    if (ui.spin || S.phase !== 'choose' || ui.cv !== 'mystery') return; ui.spin = true;
+    const i = parseInt(el.dataset.i, 10), c = ui.mystery[i]; Sfx.play('flip'); Hap.v(30);
+    $$('.mcard').forEach((m, k) => m.classList.add(k === i ? 'flip' : 'fade'));
+    await sleep(reduceMotion() ? 50 : 1000); ui.spin = false;
+    if (!S || S.phase !== 'choose') return;
+    S.used.push(c.id); startChallenge(c, { src: baseOpts() });
+  },
+  /* challenge */
+  done: () => completeTurn(true),
+  'quiz-yes': () => completeTurn(true),
+  'quiz-no': () => completeTurn(false),
+  redraw: () => {
+    const t = S.turn; if (!t || S.phase !== 'challenge' || t.resolved || (t.redraws || 0) >= 3) return;
+    let c; if (t.card.quiz) c = drawQuiz(); else if (t.src) c = draw(t.src); else return;
+    if (!c) { toast('No other card available.'); return; }
+    t.redraws = (t.redraws || 0) + 1; t.card = c; t.flip = true; t.step = 0; Timer.stop(); Sfx.play('flip'); saveNow(); render();
+  },
+  'timer-toggle': () => { Timer.toggle(); Hap.v(10); },
+  /* deck manager */
+  'deck-new': () => renderDeckForm(null),
+  'deck-edit': (el) => renderDeckForm(el.dataset.id),
+  'deck-cancel': () => renderDeckList(),
+  'deck-save': () => saveDeckForm(),
+  'deck-del': async (el) => {
+    const c = Custom.cards.find((x) => x.id === el.dataset.id); if (!c) return;
+    if (!(await confirmBox('Delete this card?', `"${c.title || 'Untitled'}" will be permanently removed from your deck.`, 'Delete', true))) return;
+    Custom.remove(c.id); toast('Card deleted.'); renderDeckList(); if (S && S.phase === 'choose') render();
+  },
+  'deck-shuffle': () => { Custom.shuffle(); toast('Deck shuffled. Every card is back in play.'); Sfx.play('flip'); renderDeckList(); },
+  'writer-go': () => submitWriter()
+};
+
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
+  const fn = Actions[el.dataset.act]; if (!fn) return;
+  Sfx.ensure();
+  try { const r = fn(el, e); if (r && r.catch) r.catch(console.error); } catch (err) { console.error(err); }
+});
+document.addEventListener('change', (e) => {
+  const t = e.target;
+  if (t.id === 'setup-adult') { setAdult(t.checked); return; }
+  if (t.dataset.deckToggle) { const c = Custom.cards.find((x) => x.id === t.dataset.deckToggle); if (c) { c.active = t.checked; Custom.save(); renderDeckList(); } return; }
+  const k = t.dataset.set; if (!k) return;
+  switch (k) {
+    case 'sfx': P.sfx = t.checked; break;
+    case 'music': P.music = t.checked; if (t.checked) { Sfx.ensure(); Sfx.startMusic(); } else Sfx.stopMusic(); break;
+    case 'vibration': P.vibration = t.checked; if (t.checked) Hap.v(40); break;
+    case 'effects': P.effects = t.checked; FX.toggle(); break;
+    case 'adult': setAdult(t.checked); return;
+    case 'persistCustom': P.persistCustom = t.checked; Custom.save(); break;
+    case 'customInRandom': P.customInRandom = t.checked; break;
+    case 'redactHistory': P.redactHistory = t.checked; break;
+    default: break;
+  }
+  savePrefs();
+});
+document.addEventListener('input', (e) => {
+  const t = e.target;
+  if (t.dataset.set === 'volume') { P.volume = clamp(parseInt(t.value, 10) / 100, 0, 1); Sfx.ensure(); Sfx.vol(); savePrefs(); }
+  if (t.id === 'name-him' || t.id === 'name-her') { P.names[t.id === 'name-him' ? 'him' : 'her'] = t.value.slice(0, 16); savePrefs(); }
+  if (t.id === 'df-weight') { const o = $('#df-weight-out'); if (o) o.textContent = '×' + t.value; }
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { const t = Modal.top(); if (t && !t.blocking) t.close(); }
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { Timer.hold(); saveNow(); if (Sfx.ctx && Sfx.ctx.state === 'running') Sfx.ctx.suspend(); }
+  else { if (!(S && (S.paused || S.stopped))) Timer.release(); if (Sfx.ctx && (P.music || P.sfx)) Sfx.ctx.resume(); if (ui.screen === 'game') wakeLock(true); }
+});
+function toggleFs() {
+  const d = document, el = d.documentElement;
+  try {
+    if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+    else { const p = (el.requestFullscreen || el.webkitRequestFullscreen).call(el); if (p && p.catch) p.catch(() => toast('Fullscreen was blocked by the browser.')); }
+  } catch (e) { toast('Fullscreen is not available here.'); }
+}
+
+/* =====================================================================
+   Init
+   ===================================================================== */
+async function init() {
+  try { await loadData(); } catch (e) {
+    document.body.insertAdjacentHTML('beforeend', '<div style="position:fixed;inset:0;z-index:99;display:grid;place-items:center;padding:30px;text-align:center;background:#07030a;color:#fff">Could not load challenges.json.<br>Serve this folder over http(s) or use the standalone HTML file.</div>');
+    return;
+  }
+  Custom.load();
+  $('#home-dice').innerHTML = diceFaces();
+  FX.init();
+  const fsOk = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen) && document.fullscreenEnabled !== false;
+  $$('.js-fs').forEach((b) => { b.hidden = !fsOk; });
+  setInterval(() => { if (S && ui.screen === 'game' && !S.paused && !S.stopped && !document.hidden) S.activeMs += 1000; }, 1000);
+  showScreen('home');
+  // music can only start after a user gesture
+  const unlock = () => { if (P.music) { Sfx.ensure(); Sfx.startMusic(); } document.removeEventListener('pointerdown', unlock); };
+  document.addEventListener('pointerdown', unlock);
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !window.LD_STANDALONE) navigator.serviceWorker.register('sw.js').catch(() => { /* offline cache optional */ });
+  document.body.classList.add('ready');
+}
+
+// Test hook (read-only access to internals for automated checks)
+window.LuckyDice = { RNG, get state() { return S; }, get prefs() { return P; }, Custom, poolFor, get data() { return DATA; }, ui };
+init();
+})();
+
+</script>
+</body>
+</html>

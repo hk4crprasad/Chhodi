@@ -1,0 +1,12 @@
+{
+  "name": "Lucky Dice — Midnight Edition",
+  "short_name": "Lucky Dice",
+  "description": "A premium offline dice game for couples. 18+.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#07030a",
+  "theme_color": "#07030a",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
